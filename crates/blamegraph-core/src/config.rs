@@ -1,0 +1,329 @@
+//! Configuration (`blamegraph.toml`), with defaults and validation.
+
+use serde::{Deserialize, Serialize};
+
+use crate::Error;
+use crate::model::Family;
+
+/// Practical-significance threshold: a change must exceed both to count.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Threshold {
+    /// Minimum relative change, e.g. `0.10` for 10 percent.
+    pub min_rel: f64,
+    /// Minimum absolute change in the metric's unit.
+    pub min_abs: f64,
+}
+
+/// Thresholds per metric family.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Thresholds {
+    /// Whole-process wall time, seconds.
+    pub wall: Threshold,
+    /// CPU time per function, seconds.
+    pub cpu: Threshold,
+    /// Allocated bytes per function.
+    pub alloc_bytes: Threshold,
+    /// Allocation count per function.
+    pub alloc_count: Threshold,
+    /// Futex calls per function.
+    pub lock: Threshold,
+    /// Latency percentiles, milliseconds.
+    pub latency: Threshold,
+}
+
+impl Default for Thresholds {
+    fn default() -> Self {
+        let t = |min_rel, min_abs| Threshold { min_rel, min_abs };
+        Self {
+            wall: t(0.05, 0.010),
+            cpu: t(0.10, 0.010),
+            alloc_bytes: t(0.10, 4096.0),
+            alloc_count: t(0.10, 100.0),
+            lock: t(0.20, 50.0),
+            latency: t(0.10, 0.1),
+        }
+    }
+}
+
+impl Thresholds {
+    /// Threshold for a metric family.
+    pub fn get(&self, f: Family) -> Threshold {
+        match f {
+            Family::Wall => self.wall,
+            Family::Cpu => self.cpu,
+            Family::AllocBytes => self.alloc_bytes,
+            Family::AllocCount => self.alloc_count,
+            Family::Lock => self.lock,
+            Family::Latency => self.latency,
+        }
+    }
+}
+
+/// Which functions take part in the comparison. Patterns use `*` as a wildcard.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Filter {
+    /// If non-empty, only functions matching one of these are compared.
+    pub include: Vec<String>,
+    /// Functions matching one of these are never compared.
+    pub exclude: Vec<String>,
+}
+
+impl Filter {
+    /// Whether a function passes the include and exclude patterns.
+    pub fn allows(&self, function: &str) -> bool {
+        (self.include.is_empty() || self.include.iter().any(|p| glob_match(p, function)))
+            && !self.exclude.iter().any(|p| glob_match(p, function))
+    }
+}
+
+/// Matches `text` against a pattern where `*` matches any run of characters.
+pub fn glob_match(pattern: &str, text: &str) -> bool {
+    let p: Vec<char> = pattern.chars().collect();
+    let t: Vec<char> = text.chars().collect();
+    let (mut pi, mut ti) = (0, 0);
+    let (mut star, mut mark) = (None, 0);
+    while ti < t.len() {
+        if pi < p.len() && p[pi] == '*' {
+            star = Some(pi);
+            mark = ti;
+            pi += 1;
+        } else if pi < p.len() && p[pi] == t[ti] {
+            pi += 1;
+            ti += 1;
+        } else if let Some(s) = star {
+            pi = s + 1;
+            mark += 1;
+            ti = mark;
+        } else {
+            return false;
+        }
+    }
+    while pi < p.len() && p[pi] == '*' {
+        pi += 1;
+    }
+    pi == p.len()
+}
+
+/// Statistical settings.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct StatsConfig {
+    /// False discovery rate for Benjamini-Hochberg.
+    pub fdr: f64,
+    /// Confidence level of the bootstrap interval.
+    pub confidence: f64,
+    /// Number of bootstrap resamples.
+    pub bootstrap: usize,
+    /// Fewer runs per side than this is inconclusive.
+    pub min_runs: usize,
+    /// Wall-time coefficient of variation above this is noisy.
+    pub max_cv: f64,
+    /// Seed for every random choice.
+    pub seed: u64,
+}
+
+impl Default for StatsConfig {
+    fn default() -> Self {
+        Self {
+            fdr: 0.05,
+            confidence: 0.95,
+            bootstrap: 2000,
+            min_runs: 5,
+            max_cv: 0.30,
+            seed: 1,
+        }
+    }
+}
+
+/// Settings for collecting runs.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct RunConfig {
+    /// Runs per version.
+    pub runs: usize,
+    /// Unrecorded warm-up runs per version.
+    pub warmup: usize,
+    /// `perf` sampling frequency in Hz.
+    pub sample_hz: u32,
+    /// Metrics to collect: `cpu`, `alloc`, `lock`, `latency`.
+    pub metrics: Vec<String>,
+    /// Whether `perf script` should demangle symbols.
+    pub demangle: bool,
+}
+
+impl Default for RunConfig {
+    fn default() -> Self {
+        Self {
+            runs: 10,
+            warmup: 1,
+            sample_hz: 999,
+            metrics: vec!["cpu".into()],
+            demangle: true,
+        }
+    }
+}
+
+/// Baseline mode: compare against a stored result directory instead of running base.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct BaselineConfig {
+    /// Directory produced by an earlier `blamegraph run`.
+    pub path: Option<String>,
+}
+
+/// The whole configuration file.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Config {
+    /// Run collection.
+    pub run: RunConfig,
+    /// Statistics.
+    pub stats: StatsConfig,
+    /// Practical thresholds.
+    pub thresholds: Thresholds,
+    /// Function filter.
+    pub filter: Filter,
+    /// Baseline mode.
+    pub baseline: BaselineConfig,
+}
+
+const KNOWN_METRICS: [&str; 4] = ["cpu", "alloc", "lock", "latency"];
+
+impl Config {
+    /// Parses and validates a TOML document.
+    ///
+    /// # Errors
+    /// Returns [`Error::Config`] for syntax errors, unknown keys or out-of-range values.
+    pub fn from_toml(text: &str) -> Result<Self, Error> {
+        let c: Config = toml::from_str(text).map_err(|e| Error::Config(e.to_string()))?;
+        c.validate()?;
+        Ok(c)
+    }
+
+    /// Checks value ranges.
+    ///
+    /// # Errors
+    /// Returns [`Error::Config`] describing the first invalid value.
+    pub fn validate(&self) -> Result<(), Error> {
+        let bad = |m: &str| Err(Error::Config(m.to_owned()));
+        if !(self.stats.fdr > 0.0 && self.stats.fdr < 1.0) {
+            return bad("stats.fdr must be between 0 and 1 (exclusive)");
+        }
+        if !(self.stats.confidence > 0.0 && self.stats.confidence < 1.0) {
+            return bad("stats.confidence must be between 0 and 1 (exclusive)");
+        }
+        if self.stats.min_runs < 3 {
+            return bad("stats.min_runs must be at least 3");
+        }
+        if self.run.runs == 0 {
+            return bad("run.runs must be at least 1");
+        }
+        if self.run.sample_hz == 0 {
+            return bad("run.sample_hz must be positive");
+        }
+        if self.stats.max_cv <= 0.0 {
+            return bad("stats.max_cv must be positive");
+        }
+        if let Some(m) = self
+            .run
+            .metrics
+            .iter()
+            .find(|m| !KNOWN_METRICS.contains(&m.as_str()))
+        {
+            return Err(Error::Config(format!(
+                "unknown metric `{m}`; expected one of {}",
+                KNOWN_METRICS.join(", ")
+            )));
+        }
+        for t in [
+            self.thresholds.wall,
+            self.thresholds.cpu,
+            self.thresholds.alloc_bytes,
+            self.thresholds.alloc_count,
+            self.thresholds.lock,
+            self.thresholds.latency,
+        ] {
+            if t.min_rel < 0.0 || t.min_abs < 0.0 {
+                return bad("thresholds must not be negative");
+            }
+        }
+        Ok(())
+    }
+
+    /// Whether a metric source (`cpu`, `alloc`, `lock`, `latency`) is enabled.
+    pub fn wants(&self, metric: &str) -> bool {
+        self.run.metrics.iter().any(|m| m == metric)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_are_valid() {
+        Config::default().validate().unwrap();
+        assert_eq!(Config::from_toml("").unwrap(), Config::default());
+    }
+
+    #[test]
+    fn parses_overrides() {
+        let c = Config::from_toml(
+            "[run]\nruns = 20\nmetrics = [\"cpu\", \"alloc\"]\n[stats]\nfdr = 0.01\n\
+             [thresholds.cpu]\nmin_rel = 0.2\nmin_abs = 0.5\n[filter]\nexclude = [\"std::*\"]\n\
+             [baseline]\npath = \"base\"\n",
+        )
+        .unwrap();
+        assert_eq!(c.run.runs, 20);
+        assert_eq!(c.stats.fdr, 0.01);
+        assert_eq!(c.thresholds.cpu.min_abs, 0.5);
+        assert!(c.wants("alloc") && !c.wants("lock"));
+        assert_eq!(c.baseline.path.as_deref(), Some("base"));
+    }
+
+    #[test]
+    fn rejects_bad_input() {
+        for bad in [
+            "[stats]\nfdr = 2.0\n",
+            "[stats]\nmin_runs = 1\n",
+            "[run]\nruns = 0\n",
+            "[run]\nmetrics = [\"gpu\"]\n",
+            "unknown = 1\n",
+            "[thresholds.cpu]\nmin_rel = -1\nmin_abs = 0\n",
+            "[run\n",
+        ] {
+            assert!(
+                matches!(Config::from_toml(bad), Err(Error::Config(_))),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn glob_matching() {
+        assert!(glob_match("*", "anything"));
+        assert!(glob_match("std::*", "std::vec::push"));
+        assert!(!glob_match("std::*", "core::x"));
+        assert!(glob_match("*hot*", "app::hot_loop"));
+        assert!(glob_match("a*b*c", "aXXbYYc"));
+        assert!(!glob_match("a*b*c", "aXXbYY"));
+        assert!(glob_match("exact", "exact"));
+        assert!(!glob_match("exact", "exactly"));
+        assert!(glob_match("", ""));
+    }
+
+    #[test]
+    fn filter_include_and_exclude() {
+        let f = Filter {
+            include: vec!["app::*".into()],
+            exclude: vec!["app::skip*".into()],
+        };
+        assert!(f.allows("app::run"));
+        assert!(!f.allows("app::skip_me"));
+        assert!(!f.allows("other"));
+        assert!(Filter::default().allows("anything"));
+    }
+}
