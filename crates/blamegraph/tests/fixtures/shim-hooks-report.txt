@@ -1,0 +1,14 @@
+# source blamegraph-shim
+# frees 51
+# dropped 0
+_start;__libc_start_main;libc.so.6+0x27744;main;do_realloc 1 8
+_start;__libc_start_main;libc.so.6+0x27744;main;puts;_IO_file_xsputn;_IO_file_overflow;_IO_doallocbuf;_IO_file_doallocate 1 4096
+_start;__libc_start_main;libc.so.6+0x27744;main;do_valloc 7 10500
+_start;__libc_start_main;libc.so.6+0x27744;main;do_pvalloc 7 70
+_start;__libc_start_main;libc.so.6+0x27744;main;do_memalign 7 2100
+_start;__libc_start_main;libc.so.6+0x27744;main;do_posix_memalign 7 4480
+_start;__libc_start_main;libc.so.6+0x27744;main;do_realloc 7 28000
+_start;__libc_start_main;libc.so.6+0x27744;main;do_calloc 7 2100
+_start;__libc_start_main;libc.so.6+0x27744;main;do_aligned_alloc 7 3584
+_start;__libc_start_main;libc.so.6+0x27744;main;do_malloc 7 700
+_start;__libc_start_main;libc.so.6+0x27744;main;do_reallocarray 7 1400

@@ -54,6 +54,15 @@ pub fn compare(
             Err(e) => notes.push(format!("changed-file mapping skipped: {e}")),
         }
     }
+    // Allocation limits found during collection belong in the verdict itself, so a reader of
+    // the report sees why the allocation metric is missing or partial.
+    if let Some(meta) = store::read_meta(head) {
+        verdict.notes.extend(
+            meta.warnings
+                .into_iter()
+                .filter(|w| w.starts_with(crate::alloc_support::NOTE_PREFIX)),
+        );
+    }
     fs::create_dir_all(out).map_err(|e| io_error("create", out, &e))?;
     let vpath = out.join("verdict.json");
     fs::write(&vpath, report::json(&verdict)).map_err(|e| io_error("write", &vpath, &e))?;

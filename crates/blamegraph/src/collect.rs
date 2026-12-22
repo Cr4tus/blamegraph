@@ -26,6 +26,8 @@ pub struct Request<'a> {
     pub cfg: &'a RunConfig,
     /// Path to the allocation shim, if the `alloc` metric is on.
     pub shim: Option<&'a Path>,
+    /// Allocation profile the command writes itself (`--alloc-profile`), used instead of the shim.
+    pub alloc_profile: Option<&'a Path>,
 }
 
 /// One collected run and any non-fatal problems.
@@ -364,41 +366,7 @@ impl Collector for PerfCollector {
         }
 
         if req.cfg.metrics.iter().any(|m| m == "alloc") {
-            let shim = req.shim.ok_or_else(|| {
-                CliError::Env(
-                    "the `alloc` metric needs the allocation shim, libblamegraph_shim.so. \
-                     Pass --shim or set BLAMEGRAPH_SHIM."
-                        .into(),
-                )
-            })?;
-            let out = tmp.join("alloc.txt");
-            let mut cmd = Command::new(&req.command[0]);
-            cmd.args(&req.command[1..])
-                .env("LD_PRELOAD", shim)
-                .env(ALLOC_ENV, &out)
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::piped());
-            let o = cmd
-                .output()
-                .map_err(|e| CliError::Usage(format!("cannot run `{}`: {e}", req.command[0])))?;
-            if !o.status.success() {
-                return Err(CliError::Usage(format!(
-                    "`{}` failed under the allocation shim: {}",
-                    req.command.join(" "),
-                    String::from_utf8_lossy(&o.stderr).trim()
-                )));
-            }
-            let text = std::fs::read_to_string(&out).map_err(|_| {
-                CliError::Env(format!(
-                    "the allocation shim wrote no report; is {} a glibc build of the shim and the \
-                     program dynamically linked?",
-                    shim.display()
-                ))
-            })?;
-            let (count, bytes) = parse_alloc_report(&text)?;
-            data.alloc_count = Some(count);
-            data.alloc_bytes = Some(bytes);
+            crate::alloc_run::collect(req, &tmp, &mut data, &mut warnings)?;
         }
 
         if req.cfg.metrics.iter().any(|m| m == "lock") {
@@ -513,6 +481,41 @@ mod tests {
         assert_eq!(bytes["render"], 20_480_000);
         assert_eq!(counts["build_index"], 2_400_001);
         assert_eq!(bytes["build_index"], 172_800_000);
+    }
+
+    /// Written by the current shim for `blamegraph-shim/tests/c/hooks.c` (Debian bookworm,
+    /// aarch64), which allocates a known number of times from each `do_*` function.
+    #[test]
+    fn parses_shim_report_of_the_hook_program() {
+        let text = include_str!("../tests/fixtures/shim-hooks-report.txt");
+        assert!(text.starts_with("# source blamegraph-shim\n# frees "));
+        let (c, b) = parse_alloc_report(text).unwrap();
+        let sum = |f: &Folded, leaf: &str| -> u64 {
+            f.iter()
+                .filter(|(s, _)| s.ends_with(leaf))
+                .map(|(_, w)| w)
+                .sum()
+        };
+        assert_eq!(sum(&c, ";do_malloc"), 7);
+        assert_eq!(sum(&b, ";do_malloc"), 700);
+        assert_eq!(sum(&c, ";do_realloc"), 8);
+        assert_eq!(sum(&b, ";do_realloc"), 28_008);
+        assert_eq!(sum(&b, ";do_posix_memalign"), 4480);
+    }
+
+    /// Written by `blamegraph-alloc` in a static musl program (`examples/regress base 0`).
+    #[test]
+    fn parses_report_of_the_allocator_crate() {
+        let text = include_str!("../tests/fixtures/alloc-crate-report.txt");
+        assert!(text.starts_with("# source blamegraph-alloc\n"));
+        let (c, b) = parse_alloc_report(text).unwrap();
+        assert_eq!(c.total(), 100_005);
+        assert!(b.total() > 6_400_000);
+        // Unnamed frames keep the `module+0xoffset` form that blamegraph resolves later.
+        assert!(
+            c.iter()
+                .all(|(s, _)| s.split(';').all(|f| f.starts_with("regress+0x")))
+        );
     }
 
     #[test]

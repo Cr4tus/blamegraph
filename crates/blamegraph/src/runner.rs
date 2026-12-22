@@ -20,6 +20,8 @@ pub struct Plan<'a> {
     pub out: PathBuf,
     /// Allocation shim path.
     pub shim: Option<PathBuf>,
+    /// Allocation profile written by the command on each run, used instead of the shim.
+    pub alloc_profile: Option<PathBuf>,
 }
 
 /// Runs warm-ups, then `runs` iterations in the order base, head, base, head, ... and writes
@@ -45,6 +47,7 @@ pub fn execute(
                 command: cmd,
                 cfg: rc,
                 shim: plan.shim.as_deref(),
+                alloc_profile: plan.alloc_profile.as_deref(),
             };
             let c = collector.collect(&req)?;
             for w in c.warnings {
@@ -149,6 +152,7 @@ mod tests {
             cfg: &cfg,
             out: t.path().to_path_buf(),
             shim: None,
+            alloc_profile: None,
         };
         let fx = Fixture {
             calls: RefCell::new(vec![]),
@@ -192,6 +196,7 @@ mod tests {
             cfg: &cfg,
             out: t.path().into(),
             shim: None,
+            alloc_profile: None,
         };
         let fx = Fixture {
             calls: RefCell::new(vec![]),
@@ -212,6 +217,7 @@ mod tests {
             cfg: &cfg,
             out: t.path().into(),
             shim: None,
+            alloc_profile: None,
         };
         let fx = Fixture {
             calls: RefCell::new(vec![]),

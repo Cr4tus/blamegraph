@@ -1,0 +1,7 @@
+# source blamegraph-alloc
+# frees 100016
+# dropped 0
+regress+0x405aa0;regress+0x4213a8;regress+0x4051ec;regress+0x405138;regress+0x405710;regress+0x4219e4;regress+0x4052ac 3 64
+regress+0x405aa0;regress+0x4213a8;regress+0x4051ec;regress+0x405138;regress+0x405710;regress+0x421970;regress+0x4052ac 1 72
+regress+0x405aa0;regress+0x4213a8;regress+0x4051ec;regress+0x405138;regress+0x405920;regress+0x405530 1 800000
+regress+0x405aa0;regress+0x4213a8;regress+0x4051ec;regress+0x405138;regress+0x405920;regress+0x4055a8 100000 6400000

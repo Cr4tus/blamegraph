@@ -100,6 +100,7 @@ fn plan_for<'a>(a: &RunArgs, cfg: &'a Config) -> Result<Plan<'a>, CliError> {
         cfg,
         out: a.out.clone(),
         shim,
+        alloc_profile: a.alloc_profile.clone(),
     })
 }
 
