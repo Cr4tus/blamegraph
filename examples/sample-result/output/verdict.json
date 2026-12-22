@@ -1,0 +1,92 @@
+{
+  "status": "regression",
+  "seed": 1,
+  "fdr": 0.05,
+  "confidence": 0.95,
+  "examined": 12,
+  "tested": 4,
+  "findings": [
+    {
+      "kind": "cpu_inclusive",
+      "name": "main",
+      "base_median": 4.808308308308308,
+      "head_median": 5.875875875875876,
+      "shift": 0.9954954954954958,
+      "rel_change": 0.20703653585926934,
+      "ci_low": 0.877377377377377,
+      "ci_high": 1.1311311311311316,
+      "p": 0.00001082508822446903,
+      "q": 0.00001082508822446903,
+      "method": "exact",
+      "outcome": "regressed",
+      "driver": "callee_driven"
+    },
+    {
+      "kind": "wall",
+      "name": "<process>",
+      "base_median": 4.808664579373161,
+      "head_median": 5.874755902461894,
+      "shift": 0.9948045604380567,
+      "rel_change": 0.2068775112128398,
+      "ci_low": 0.860464478314876,
+      "ci_high": 1.1314731505019386,
+      "p": 0.00001082508822446903,
+      "q": 0.00001082508822446903,
+      "method": "exact",
+      "outcome": "regressed",
+      "driver": null
+    },
+    {
+      "kind": "cpu_self",
+      "name": "app::hot_loop",
+      "base_median": 1.9944944944944945,
+      "head_median": 2.944944944944945,
+      "shift": 0.9499499499499499,
+      "rel_change": 0.4762860727728983,
+      "ci_low": 0.8488488488488488,
+      "ci_high": 1.024024024024024,
+      "p": 0.00001082508822446903,
+      "q": 0.00001082508822446903,
+      "method": "permutation",
+      "outcome": "regressed",
+      "driver": null
+    },
+    {
+      "kind": "cpu_inclusive",
+      "name": "app::hot_loop",
+      "base_median": 2.970970970970971,
+      "head_median": 3.9274274274274275,
+      "shift": 0.9429429429429432,
+      "rel_change": 0.3173854447439354,
+      "ci_low": 0.8238238238238238,
+      "ci_high": 1.0410535535535534,
+      "p": 0.00001082508822446903,
+      "q": 0.00001082508822446903,
+      "method": "exact",
+      "outcome": "regressed",
+      "driver": "self_driven"
+    }
+  ],
+  "culprits": [
+    {
+      "name": "app::hot_loop",
+      "kind": "cpu_self",
+      "shift": 0.9499499499499499,
+      "share": 1.0,
+      "base_median": 1.9944944944944945,
+      "head_median": 2.944944944944945,
+      "files": []
+    }
+  ],
+  "noise": {
+    "runs_base": 10,
+    "runs_head": 10,
+    "min_runs": 5,
+    "cv_base": 0.024134885911441147,
+    "cv_head": 0.030542830300132984,
+    "max_cv": 0.3,
+    "too_few_runs": false,
+    "noisy": false
+  },
+  "summary": "Regression: 4 metric(s) got significantly worse."
+}

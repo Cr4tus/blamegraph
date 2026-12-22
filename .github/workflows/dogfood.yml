@@ -1,0 +1,39 @@
+name: Dogfood
+
+# Runs blamegraph on its own analysis code: builds the selfbench example at the pull request
+# base and head and gates on the difference.
+on:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Allow perf
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)" || sudo apt-get install -y linux-tools-generic
+          sudo sysctl kernel.perf_event_paranoid=-1
+      - name: Build head and base
+        env:
+          RUSTFLAGS: -C force-frame-pointers=yes
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          cargo build --release -p blamegraph --target-dir target-tool
+          cargo build --release -p blamegraph-core --example selfbench
+          cp target/release/examples/selfbench /tmp/selfbench-head
+          git worktree add ../base "$BASE_SHA"
+          # The base may predate the selfbench example; skip the gate then.
+          if [ -f ../base/crates/blamegraph-core/examples/selfbench.rs ]; then
+            (cd ../base && cargo build --release -p blamegraph-core --example selfbench)
+            cp ../base/target/release/examples/selfbench /tmp/selfbench-base
+          fi
+      - name: Gate
+        run: |
+          if [ ! -f /tmp/selfbench-base ]; then echo "No selfbench at base, skipping."; exit 0; fi
+          ./target-tool/release/blamegraph gate --base /tmp/selfbench-base --head /tmp/selfbench-head --runs 15

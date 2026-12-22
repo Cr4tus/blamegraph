@@ -1,0 +1,32 @@
+# Copy to .github/workflows/perf.yml in your repository.
+name: Performance gate
+
+on:
+  pull_request:
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest   # a dedicated runner gives far less noise, see docs/ci-setup.md
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Allow perf
+        run: |
+          sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
+          sudo sysctl kernel.perf_event_paranoid=-1
+      - name: Build base and head
+        run: |
+          git worktree add ../base "${{ github.event.pull_request.base.sha }}"
+          (cd ../base && cargo build --release && cp target/release/myapp /tmp/myapp-base)
+          cargo build --release && cp target/release/myapp /tmp/myapp-head
+        env:
+          RUSTFLAGS: -C force-frame-pointers=yes
+      - uses: TODO(author)/blamegraph@v0.1.0
+        with:
+          base-cmd: /tmp/myapp-base --bench
+          head-cmd: /tmp/myapp-head --bench
+          runs: "15"
