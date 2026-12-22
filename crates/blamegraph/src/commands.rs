@@ -9,6 +9,7 @@ use crate::collect::{Collector, split_command};
 use crate::error::{CliError, EXIT_PASS, io_error, status_exit};
 use crate::output::{use_color, verdict_text};
 use crate::pipeline::{self, Format, GitRange};
+use crate::refflow::{self, Resolved};
 use crate::runner::{self, Plan};
 
 fn load_config(path: Option<&Path>) -> Result<Config, CliError> {
@@ -77,17 +78,43 @@ fn effective_baseline(a: &RunArgs, cfg: &Config) -> Option<PathBuf> {
     }
 }
 
-fn plan_for<'a>(a: &RunArgs, cfg: &'a Config) -> Result<Plan<'a>, CliError> {
-    let base = match (&a.base, effective_baseline(a, cfg)) {
-        (Some(b), _) => Some(split_command(b)?),
-        (None, Some(_)) => None,
-        (None, None) => {
-            return Err(CliError::Usage(
-                "give --base <CMD> or --baseline <DIR> (or baseline.path in the config) to say \
-                 what to compare against"
-                    .into(),
-            ));
-        }
+/// Builds the refs when the ref flow is in use; `None` when commands were given.
+fn prepare_refs(a: &RunArgs, cfg: &Config, need_base: bool) -> Result<Option<Resolved>, CliError> {
+    if !refflow::is_ref_mode(a) {
+        return Ok(None);
+    }
+    let has_baseline = effective_baseline(a, cfg).is_some();
+    let inputs = refflow::resolve_inputs(a, &cfg.build, has_baseline, need_base)?;
+    let cwd = std::env::current_dir().map_err(|e| CliError::Env(format!("current dir: {e}")))?;
+    let resolved = refflow::prepare(&inputs, &cwd, &mut |m| eprintln!("blamegraph: {m}"))?;
+    Ok(Some(resolved))
+}
+
+fn plan_for<'a>(
+    a: &RunArgs,
+    cfg: &'a Config,
+    resolved: Option<&Resolved>,
+    need_base: bool,
+) -> Result<Plan<'a>, CliError> {
+    let (base, head) = if let Some(r) = resolved {
+        (r.base.clone(), r.head.clone())
+    } else {
+        let head = a.head.as_deref().ok_or_else(|| {
+            CliError::Usage("give --head <CMD>, or --head-ref with --build and --bin".into())
+        })?;
+        let base = match (&a.base, effective_baseline(a, cfg)) {
+            (Some(b), _) => Some(split_command(b)?),
+            (None, Some(_)) => None,
+            (None, None) if !need_base => None,
+            (None, None) => {
+                return Err(CliError::Usage(
+                    "give --base <CMD> or --baseline <DIR> (or baseline.path in the config) to \
+                     say what to compare against"
+                        .into(),
+                ));
+            }
+        };
+        (base, split_command(head)?)
     };
     let shim = if cfg.wants("alloc") {
         runner::find_shim(a.shim.as_deref())
@@ -96,7 +123,7 @@ fn plan_for<'a>(a: &RunArgs, cfg: &'a Config) -> Result<Plan<'a>, CliError> {
     };
     Ok(Plan {
         base,
-        head: split_command(&a.head)?,
+        head,
         cfg,
         out: a.out.clone(),
         shim,
@@ -106,8 +133,13 @@ fn plan_for<'a>(a: &RunArgs, cfg: &'a Config) -> Result<Plan<'a>, CliError> {
 fn run(a: &RunArgs, json: bool, collector: &dyn Collector) -> Result<(), CliError> {
     let mut cfg = load_config(a.config.as_deref())?;
     apply_run(&mut cfg, a)?;
-    let plan = plan_for(a, &cfg)?;
-    let meta = runner::execute(collector, &plan, &mut |m| eprintln!("blamegraph: {m}"))?;
+    let resolved = prepare_refs(a, &cfg, false)?;
+    // With commands, `run` keeps requiring a base; with refs, `--head-ref` alone records a
+    // baseline.
+    let plan = plan_for(a, &cfg, resolved.as_ref(), !refflow::is_ref_mode(a))?;
+    let meta = runner::execute(collector, &plan, &mut |m| eprintln!("blamegraph: {m}"));
+    drop(resolved);
+    let meta = meta?;
     for w in &meta.warnings {
         eprintln!("blamegraph: warning: {w}");
     }
@@ -173,8 +205,12 @@ fn gate(a: &GateArgs, json: bool, collector: &dyn Collector) -> Result<i32, CliE
     let mut cfg = load_config(a.run.config.as_deref())?;
     apply_run(&mut cfg, &a.run)?;
     apply_analysis(&mut cfg, &a.analysis)?;
-    let plan = plan_for(&a.run, &cfg)?;
-    let meta = runner::execute(collector, &plan, &mut |m| eprintln!("blamegraph: {m}"))?;
+    let resolved = prepare_refs(&a.run, &cfg, true)?;
+    let plan = plan_for(&a.run, &cfg, resolved.as_ref(), true)?;
+    let meta = runner::execute(collector, &plan, &mut |m| eprintln!("blamegraph: {m}"));
+    // The worktrees are not needed for the comparison: free them before the statistics.
+    let ref_range = resolved.and_then(Resolved::finish);
+    let meta = meta?;
     let mut notes = meta.warnings.clone();
     let (base_dir, baseline_mode) = match effective_baseline(&a.run, &cfg) {
         Some(b) => (b, true),
@@ -185,7 +221,7 @@ fn gate(a: &GateArgs, json: bool, collector: &dyn Collector) -> Result<i32, CliE
         &a.run.out,
         baseline_mode,
         &cfg,
-        git_range(&a.analysis).as_ref(),
+        git_range(&a.analysis).or(ref_range).as_ref(),
         &a.run.out,
     )?;
     notes.extend(n);
