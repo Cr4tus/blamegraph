@@ -1,0 +1,18 @@
+[package]
+name = "calibrate"
+description = "Measures blamegraph's false-positive rate and detection power on real CI runners"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+# serde and serde_json are already in the workspace lockfile; nothing new is added.
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
