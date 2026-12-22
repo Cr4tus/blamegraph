@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/blamegraph-core", "crates/blamegraph", "crates/blamegraph-shim", "crates/testbed"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "TODO(author)"
+authors = ["TODO(author)"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+debug = 1
+
+[profile.test]
+opt-level = 2

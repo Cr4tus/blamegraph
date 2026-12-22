@@ -1,0 +1,6 @@
+/target
+*.svg.tmp
+/blamegraph-out/
+/fuzz/target
+/fuzz/corpus
+/fuzz/artifacts
