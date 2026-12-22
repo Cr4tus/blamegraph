@@ -17,7 +17,10 @@ another, or keep the result directory as an artifact.
 For each run of each version, in the order base, head, base, head, ...:
 
 * **CPU.** `perf record -F <hz> -e cpu-clock --call-graph <fp|dwarf|lbr>` runs the command.
-  `perf script` is parsed into folded stacks (`crates/blamegraph-core/src/perfscript.rs`).
+  `cpu-clock` is a software clock, so it works without a hardware PMU (virtual machines) but
+  samples by time, not by cycles. When `perf_event_paranoid` forbids kernel profiling, the run
+  is repeated once with `cpu-clock:u` and user call chains only, and the result carries a
+  warning. `perf script --no-inline` is parsed into folded stacks (`crates/blamegraph-core/src/perfscript.rs`).
   Symbol offsets and Rust hash suffixes are removed so that the same function in two builds
   has the same name. Wall time is the duration of the whole `perf record` invocation, which
   is the same overhead for both versions.

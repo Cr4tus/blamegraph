@@ -31,8 +31,9 @@ podman run --cap-add=PERFMON --cap-add=SYS_ADMIN --security-opt seccomp=unconfin
 ```
 
 or `--privileged` for a throwaway CI container. The repository's `Containerfile` and
-`make e2e` use `--privileged`. The default Docker and Podman seccomp profiles block
-`perf_event_open`, hence `seccomp=unconfined`.
+`make e2e` use `--security-opt seccomp=unconfined` only, as a non-root user, with
+`perf_event_paranoid` at its default of 2; blamegraph then samples user space only. The default
+Docker and Podman seccomp profiles block `perf_event_open`, hence `seccomp=unconfined`.
 
 ## Pull-request gate
 
