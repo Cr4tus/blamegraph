@@ -39,8 +39,17 @@ cargo build --release
 ./target/release/blamegraph report out
 ```
 
-On Linux with `perf` (see [docs/ci-setup.md](docs/ci-setup.md) for permissions), gate two
-builds of your program:
+On Linux with `perf` (see [docs/ci-setup.md](docs/ci-setup.md) for permissions), build and
+compare two git refs in one command. blamegraph checks both out into temporary worktrees,
+builds them, profiles them and cleans up; your working tree is not touched:
+
+```sh
+blamegraph gate --base-ref origin/main --build "cargo build --release" \
+  --bin target/release/myapp --runs 10 -- --bench
+```
+
+Recipes for cargo, make, cmake and Go: [docs/ci-recipes.md](docs/ci-recipes.md). If you already
+have two binaries, pass commands instead:
 
 ```sh
 blamegraph gate --base "./app-base --bench" --head "./app-head --bench" --runs 10
@@ -110,14 +119,18 @@ Details: [statistics](docs/statistics.md), [how it works](docs/how-it-works.md),
 ## GitHub Action
 
 ```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
 - uses: Cr4tus/blamegraph@v0.1.0
   with:
-    base-cmd: /tmp/myapp-base --bench
-    head-cmd: /tmp/myapp-head --bench
+    build-cmd: cargo build --release
+    bin: target/release/myapp
+    args: --bench
     runs: "15"
 ```
 
-It installs the release binary, runs the gate, uploads the SVG and JSON as artifacts and posts
+It installs the release binary, builds the pull request's base and head in temporary worktrees, runs the gate, uploads the SVG and JSON as artifacts and posts
 or updates one pull-request comment. Full workflows: `examples/workflows/`.
 
 ## Examples
@@ -168,8 +181,8 @@ their current features.
 **Why did I get exit code 4?** There were fewer than 5 runs per side, or wall-time variation was
 above 30 percent while no regression could be confirmed. Run more, or use a quieter machine.
 
-**Can it run without a base build?** Yes: store a baseline (`blamegraph run --head ./app
---out baseline`) and later use `--baseline baseline`.
+**Can it run without a base build?** Yes: store a baseline (`blamegraph run --head-ref HEAD
+--build ... --bin ... --out baseline`) and later use `--baseline baseline`.
 
 **Why not a simple "slower by more than 5 percent" check?** Single runs vary by more than that
 on most machines, and a threshold on one number cannot tell noise from a real shift or point
