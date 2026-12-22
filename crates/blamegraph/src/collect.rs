@@ -502,6 +502,19 @@ mod tests {
         assert!(classify_perf_error("something else").is_none());
     }
 
+    /// Report written by the real shim for `testbed alloc head` (Debian bookworm, aarch64).
+    #[test]
+    fn parses_real_shim_report() {
+        let text = include_str!("../tests/fixtures/shim-alloc-report.txt");
+        let (c, b) = parse_alloc_report(text).unwrap();
+        let counts = c.self_counts();
+        let bytes = b.self_counts();
+        assert_eq!(counts["render"], 160_000);
+        assert_eq!(bytes["render"], 20_480_000);
+        assert_eq!(counts["build_index"], 2_400_001);
+        assert_eq!(bytes["build_index"], 172_800_000);
+    }
+
     #[test]
     fn parses_alloc_report() {
         let (c, b) = parse_alloc_report("main;f 3 96\n# c\nmain;g;h 1 1024\n").unwrap();

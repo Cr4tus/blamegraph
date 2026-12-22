@@ -1,0 +1,17 @@
+# frees 2560012
+# dropped 0
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a5f8;_RNvNtCsjPaSTdtKURI_3std3env7args_os 1 72
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;pthread_attr_setaffinity_np;libc.so.6+0x7f724 1 152
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np 1 32
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;pthread_attr_setaffinity_np 1 32
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;libc.so.6+0x6db78 1 472
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;__getdelim 1 240
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a5f8;_RNvNtCsjPaSTdtKURI_3std3env7args_os 3 32
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a938;build_index 1 19200000
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a914;render 160000 20480000
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;__getdelim 1 120
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x864e4 1 4
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;__getdelim;_IO_file_underflow;_IO_doallocbuf;_IO_file_doallocate 1 1024
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x866cc 1 544
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a604;testbed+0x49454 1 96
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a938;build_index 2400000 153600000
