@@ -50,6 +50,9 @@ pub fn verdict_text(v: &Verdict, color: bool) -> String {
             }
         ));
     }
+    for n in &v.notes {
+        s.push_str(&format!("  note: {n}\n"));
+    }
     let improved = v
         .findings
         .iter()

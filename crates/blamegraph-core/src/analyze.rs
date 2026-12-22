@@ -157,6 +157,10 @@ pub struct Verdict {
     pub noise: Noise,
     /// One-sentence explanation of the status.
     pub summary: String,
+    /// Limits of this result that the reader should know about, for example a metric that
+    /// could not be measured for this program.
+    #[serde(default)]
+    pub notes: Vec<String>,
 }
 
 fn fnv1a(s: &str) -> u64 {
@@ -392,6 +396,7 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
         culprits,
         noise,
         summary,
+        notes: Vec::new(),
     }
 }
 
