@@ -1,6 +1,16 @@
 [package]
 name = "testbed"
-version = "0.1.0"
-edition = "2024"
+description = "Benchmark programs with deliberately injected regressions, used to test blamegraph"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+build = "build.rs"
 
-[dependencies]
+# The alloc scenario calls libc's malloc directly so that allocations are attributed to the
+# calling function, which needs a small amount of unsafe code. Not published.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

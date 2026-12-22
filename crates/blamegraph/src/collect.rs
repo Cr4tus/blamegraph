@@ -346,6 +346,9 @@ impl Collector for PerfCollector {
             let opts = ScriptOptions {
                 skip_kernel: true,
                 skip_dso_containing: &["libc.so", "libpthread", "ld-linux", "libc-"],
+                skip_symbol_prefixes: &[
+                    "std::", "core::", "pthread_", "__lll_", "__futex", "syscall",
+                ],
                 ..ScriptOptions::default()
             };
             match self.record(req, &tmp, "syscalls:sys_enter_futex", &[], opts) {

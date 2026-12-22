@@ -16,6 +16,9 @@ pub struct ScriptOptions {
     /// Drop frames whose shared object path contains one of these substrings, for example
     /// `libc.so` so that lock contention is attributed to the application function.
     pub skip_dso_containing: &'static [&'static str],
+    /// Drop frames whose symbol starts with one of these prefixes, for example `std::` so
+    /// that lock contention is attributed to the caller of the standard library mutex.
+    pub skip_symbol_prefixes: &'static [&'static str],
 }
 
 /// Converts `perf script` output into folded stacks, one unit of weight per sample.
@@ -47,7 +50,11 @@ pub fn parse_perf_script(text: &str, opts: ScriptOptions) -> Folded {
         } else if line.starts_with(char::is_whitespace) {
             let (name, dso) = parse_frame(line.trim());
             let skip = (opts.skip_kernel && dso.contains("kernel"))
-                || opts.skip_dso_containing.iter().any(|d| dso.contains(d));
+                || opts.skip_dso_containing.iter().any(|d| dso.contains(d))
+                || opts
+                    .skip_symbol_prefixes
+                    .iter()
+                    .any(|p| name.starts_with(p));
             if !skip {
                 frames.push(name);
             }
@@ -154,6 +161,14 @@ testbed 1234 100.001100:    1000 cpu-clock:
         assert_eq!(
             parse_perf_script(t, opts).to_text(),
             "main;app::take_lock 1\n"
+        );
+        let opts = ScriptOptions {
+            skip_symbol_prefixes: &["app::take"],
+            ..Default::default()
+        };
+        assert_eq!(
+            parse_perf_script(t, opts).to_text(),
+            "main;__lll_lock_wait;do_syscall_64 1\n"
         );
         let all = parse_perf_script(t, ScriptOptions::default()).to_text();
         assert!(all.contains("do_syscall_64"));
