@@ -283,7 +283,7 @@ impl Config {
             return bad("run.call_graph must be fp, dwarf, lbr or auto");
         }
         let d = self.run.dwarf_stack_bytes;
-        if d == 0 || d % 8 != 0 || d > 65528 {
+        if d == 0 || d & 7 != 0 || d > 65528 {
             return bad("run.dwarf_stack_bytes must be a multiple of 8 between 8 and 65528");
         }
         if !["auto", "perf", "callgrind"].contains(&self.run.instructions_source.as_str()) {
