@@ -1,0 +1,39 @@
+[package]
+name = "blamegraph-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# libfuzzer-sys is not on the project's approved dependency list; it is only used here.
+[dependencies]
+libfuzzer-sys = "0.4"
+blamegraph-core = { path = "../crates/blamegraph-core" }
+
+[workspace]
+
+[[bin]]
+name = "folded"
+path = "fuzz_targets/folded.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "perf_script"
+path = "fuzz_targets/perf_script.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "latencies"
+path = "fuzz_targets/latencies.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "config"
+path = "fuzz_targets/config.rs"
+test = false
+doc = false
