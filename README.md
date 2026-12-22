@@ -21,6 +21,8 @@ Version 0.1.0, not yet published. Checked so far:
   scripts in `examples/c` and `examples/rust` also pass there;
 * the minimum supported Rust version (1.88) builds on Linux.
 
+Measured on GitHub-hosted runners (2026-12-22, 310 identical-binary comparisons on ubuntu-latest, ubuntu-22.04 and ubuntu-24.04-arm): 0 false positives (95% interval 0 to 1.2%) and 0 inconclusive; a 20% function slowdown was found in 39 of 39 trials, a 10% one in 52% (the threshold edge), 2% and 5% never at the defaults. CPU-bound testbed only; see [docs/calibration.md](docs/calibration.md).
+
 That run was on a virtual machine with kernel 7.2 (aarch64) and `perf_event_paranoid` 2, so
 samples are user-space only, from the `cpu-clock` software event. Not verified:
 
