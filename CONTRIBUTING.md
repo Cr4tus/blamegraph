@@ -29,3 +29,13 @@ The minimum supported Rust version is 1.88. CI tests it.
 Tests in `crates/blamegraph/tests/real_perf.rs` run only with `BLAMEGRAPH_E2E=1`. Without it
 they print a skip notice and pass. The rest of the pipeline is tested against a fake `perf`
 script, so most behaviour can be changed and checked without Linux.
+
+## Continuous integration
+
+Every pull request runs formatting, clippy with `-D warnings`, rustdoc with `-D warnings`, the
+tests on stable Rust and on the minimum supported version, the core crate's tests on macOS,
+coverage of `blamegraph-core`, `cargo deny`, `cargo audit` and a dependency review. The
+`ci-ok` job summarises the required ones. The Linux end-to-end job and the dogfood gate are
+advisory: they depend on the kernel and the noise of a shared runner. Pull requests from forks
+do not run the end-to-end job. Workflow files pin every action to a commit SHA; Dependabot
+proposes updates. The release steps are in [docs/release-process.md](docs/release-process.md).

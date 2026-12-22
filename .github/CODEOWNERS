@@ -1,0 +1,6 @@
+# Everything is owned by the maintainer. Pull requests that touch the pipeline, the
+# release process or the dependency policy always need an owner review.
+*                    @Cr4tus
+/.github/            @Cr4tus
+/deny.toml           @Cr4tus
+/action.yml          @Cr4tus

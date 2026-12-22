@@ -4,64 +4,175 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+
+# A new push to the same pull request cancels the run that is now out of date. On main every
+# commit keeps its own run, so a red commit is never hidden by a later green one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
 
 jobs:
-  lint:
+  # Cheap checks first: they fail in seconds and tell the author about the most common mistakes
+  # before the slower jobs have finished compiling.
+  fmt:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          components: rustfmt
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - run: cargo doc --workspace --no-deps
-        env:
-          RUSTDOCFLAGS: -D warnings
+
+  clippy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo doc --workspace --no-deps --all-features --locked
 
   test:
+    name: test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        toolchain: [stable, "1.88"]
-    runs-on: ${{ matrix.os }}
+        include:
+          - name: linux stable
+            os: ubuntu-latest
+            toolchain: stable
+            args: --workspace
+          # The MSRV job guards the rust-version field in Cargo.toml.
+          - name: linux msrv 1.88
+            os: ubuntu-latest
+            toolchain: "1.88"
+            args: --workspace
+          # The core crate has no I/O or perf dependency and promises to build on macOS.
+          # The CLI and the shim are Linux tools, so they are not built here.
+          - name: macos core
+            os: macos-latest
+            toolchain: stable
+            args: -p blamegraph-core
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: ${{ matrix.toolchain }}
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace --all-features
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.toolchain }}
+      - run: cargo test ${{ matrix.args }} --all-features --locked
 
+  # Real perf inside a privileged Podman container; `make e2e` owns how that works.
+  # It is advisory (continue-on-error) because it depends on the kernel of a shared runner,
+  # which can refuse perf_event_open or change under us. It is skipped for pull requests from
+  # forks: those would run a privileged container built from untrusted code, and the result
+  # must not decide whether an outside contribution can merge. Maintainers see it on branches
+  # in this repository and on main.
   e2e:
-    # Real perf, the allocation shim and the testbed programs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Install perf and allow sampling
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Allow perf on the host kernel
+        # The container shares the host kernel, so this has to be set on the runner.
         run: |
-          sudo apt-get update
-          sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)" || sudo apt-get install -y linux-tools-generic
           sudo sysctl kernel.perf_event_paranoid=-1
           sudo sysctl kernel.kptr_restrict=0
-      - run: cargo build --release -p blamegraph -p testbed -p blamegraph-shim
-      - run: cargo test --release -p blamegraph --test real_perf -- --test-threads=1 --nocapture
-        env:
-          BLAMEGRAPH_E2E: "1"
+      - run: make e2e
+      - name: Clean up
+        if: always()
+        run: make e2e-clean
 
   coverage:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
           components: llvm-tools-preview
-      - uses: taiki-e/install-action@cargo-llvm-cov
-      - run: cargo llvm-cov -p blamegraph-core --all-features --fail-under-lines 85
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+        with:
+          tool: cargo-llvm-cov
+      - name: Measure coverage of the core crate
+        run: |
+          cargo llvm-cov -p blamegraph-core --all-features --locked --lcov --output-path lcov.info
+          cargo llvm-cov report --fail-under-lines 85 --summary-only | tee summary.txt
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Coverage of blamegraph-core"
+            echo
+            echo '```'
+            cat summary.txt 2>/dev/null || echo "no summary produced"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lcov
+          path: lcov.info
+          if-no-files-found: ignore
+
+  # One stable name for branch protection, so the matrix can change without touching settings.
+  # e2e and coverage detail are deliberately not required here; see docs/release-process.md.
+  ci-ok:
+    if: always()
+    needs: [fmt, clippy, docs, test, coverage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then echo "a required job did not succeed"; exit 1; fi
+          done
