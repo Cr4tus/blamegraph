@@ -1,5 +1,3 @@
-main;app::hot_loop 2998
-main;app::hot_loop;app::checksum 967
-main;app::load_config 397
-main;app::parse 1044
-main;app::write_output 517
+_start;__libc_start_main;[unknown];main;std::rt::lang_start_internal;std::rt::lang_start::<()>::{closure#0};std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>;testbed::main;testbed::hot_loop 374
+_start;__libc_start_main;[unknown];main;std::rt::lang_start_internal;std::rt::lang_start::<()>::{closure#0};std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>;testbed::main;testbed::io_sim 31
+_start;__libc_start_main;[unknown];main;std::rt::lang_start_internal;std::rt::lang_start::<()>::{closure#0};std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>;testbed::main;testbed::parse 62

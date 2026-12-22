@@ -1,0 +1,10 @@
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np 32
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;__getdelim 360
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;__getdelim;_IO_file_underflow;_IO_doallocbuf;_IO_file_doallocate 1024
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;libc.so.6+0x6db78 472
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;pthread_attr_setaffinity_np 32
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;pthread_getattr_np;pthread_attr_setaffinity_np;libc.so.6+0x7f724 152
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a5f8;_RNvNtCsjPaSTdtKURI_3std3env7args_os 102
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x490e0;testbed+0x489b4;testbed+0x4a604;testbed+0x49454 96
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x864e4 4
+_start;__libc_start_main;libc.so.6+0x27744;main;_RNvNtCsjPaSTdtKURI_3std2rt19lang_start_internal;testbed+0x866cc 544

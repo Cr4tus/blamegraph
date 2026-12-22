@@ -1,0 +1,5 @@
+{
+  "base": "examples/sample-result",
+  "head": "examples/sample-result",
+  "baseline_mode": false
+}

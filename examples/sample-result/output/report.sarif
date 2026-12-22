@@ -7,7 +7,7 @@
           "level": "error",
           "locations": [],
           "message": {
-            "text": "app::hot_loop regressed: CPU (self) 1.994 s -> 2.945 s (100% of the total shift)."
+            "text": "testbed::hot_loop regressed: CPU (self) 235.2 ms -> 375.4 ms (100% of the total shift)."
           },
           "ruleId": "blamegraph/regression"
         }
