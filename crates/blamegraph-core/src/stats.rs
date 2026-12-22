@@ -139,6 +139,14 @@ pub fn normal_cdf(z: f64) -> f64 {
 /// Uses the exact U distribution for small tie-free samples, exhaustive permutation for small
 /// samples with ties, and a tie-corrected normal approximation otherwise. Non-finite values
 /// are not allowed. Empty samples give `p = 1`.
+///
+/// ```
+/// use blamegraph_core::stats::mann_whitney;
+///
+/// // Fully separated samples of five: p = 2 / C(10, 5).
+/// let r = mann_whitney(&[1., 2., 3., 4., 5.], &[6., 7., 8., 9., 10.]);
+/// assert!((r.p - 2.0 / 252.0).abs() < 1e-12);
+/// ```
 pub fn mann_whitney(x: &[f64], y: &[f64]) -> MannWhitney {
     let (n, m) = (x.len(), y.len());
     if n == 0 || m == 0 {

@@ -53,7 +53,8 @@ impl Folded {
 
     /// Adds `weight` to a stack.
     pub fn add(&mut self, stack: &str, weight: u64) {
-        *self.stacks.entry(stack.to_owned()).or_insert(0) += weight;
+        let slot = self.stacks.entry(stack.to_owned()).or_insert(0);
+        *slot = slot.saturating_add(weight);
     }
 
     /// Iterates over `(stack, weight)` in stack order.
@@ -63,7 +64,7 @@ impl Folded {
 
     /// Sum of all weights.
     pub fn total(&self) -> u64 {
-        self.stacks.values().sum()
+        self.stacks.values().fold(0u64, |a, &w| a.saturating_add(w))
     }
 
     /// Whether the profile has no samples.
@@ -76,7 +77,8 @@ impl Folded {
         let mut out = BTreeMap::new();
         for (stack, w) in &self.stacks {
             let leaf = stack.rsplit(';').next().unwrap_or(stack);
-            *out.entry(leaf.to_owned()).or_insert(0) += w;
+            let slot = out.entry(leaf.to_owned()).or_insert(0u64);
+            *slot = slot.saturating_add(*w);
         }
         out
     }
@@ -88,7 +90,8 @@ impl Folded {
         for (stack, w) in &self.stacks {
             let uniq: BTreeSet<&str> = stack.split(';').collect();
             for f in uniq {
-                *out.entry(f.to_owned()).or_insert(0) += w;
+                let slot = out.entry(f.to_owned()).or_insert(0u64);
+                *slot = slot.saturating_add(*w);
             }
         }
         out
@@ -152,6 +155,15 @@ mod tests {
         let f = Folded::parse("").unwrap();
         assert!(f.is_empty());
         assert_eq!(f.total(), 0);
+    }
+
+    #[test]
+    fn huge_weights_saturate_instead_of_overflowing() {
+        let max = u64::MAX;
+        let f = Folded::parse(&format!("a;b {max}\na;b {max}\na;c {max}\n")).unwrap();
+        assert_eq!(f.total(), u64::MAX);
+        assert_eq!(f.self_counts()["b"], u64::MAX);
+        assert_eq!(f.inclusive_counts()["a"], u64::MAX);
     }
 
     #[test]
