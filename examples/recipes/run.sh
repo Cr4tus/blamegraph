@@ -109,7 +109,8 @@ check() {
     fi
     # shellcheck disable=SC2086
     set +e
-    "$bg" gate --base-ref HEAD~1 --head-ref HEAD --build "$build" --bin "$bin" \
+    # CARGO_TARGET_DIR would move the executable out of target/, where the recipe expects it.
+    env -u CARGO_TARGET_DIR "$bg" gate --base-ref HEAD~1 --head-ref HEAD --build "$build" --bin "$bin" \
       $extra --out out
     local code=$?
     set -e

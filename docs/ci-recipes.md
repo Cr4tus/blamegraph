@@ -29,6 +29,9 @@ blamegraph gate --base-ref origin/main --cache-dir .blamegraph-cache \
   --bin myapp --env RUSTFLAGS=-Cforce-frame-pointers=yes
 ```
 
+If `CARGO_TARGET_DIR` is set in your environment, the executable is not under `target/`: unset
+it for the gate, or add `--target-dir target` to the build command.
+
 In a workspace, give the package: `cargo build --release -p myapp`.
 
 ## C and C++ (make)
