@@ -1,6 +1,22 @@
 [package]
 name = "blamegraph-shim"
-version = "0.1.0"
-edition = "2024"
+description = "LD_PRELOAD allocation counter for blamegraph (glibc, Linux)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
 
-[dependencies]
+[lib]
+crate-type = ["cdylib", "lib"]
+
+# The shim has to call into glibc and export `malloc`, so it cannot forbid unsafe code like
+# the other crates. Every unsafe block must carry a SAFETY comment.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(blamegraph_check)'] }
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
