@@ -224,3 +224,306 @@ fn failure_modes_with_real_perf() {
         .args(["run", "--base", "/bin/true", "--head", "/bin/true"]);
     assert_eq!(c.output().unwrap().status.code(), Some(3));
 }
+
+// ---- allocation coverage: programs the LD_PRELOAD shim cannot see ----
+
+/// Builds a C program from `tests/c` with `cc` and `args`; `None` (with a notice) if the
+/// compiler is missing.
+fn build_c(dir: &Path, cc: &str, out: &str, args: &[&str]) -> Option<PathBuf> {
+    let exe = dir.join(out);
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/c/spin.c");
+    match std::process::Command::new(cc)
+        .args(["-O1", "-g", "-o"])
+        .arg(&exe)
+        .arg(src)
+        .args(args)
+        .output()
+    {
+        Ok(o) if o.status.success() => Some(exe),
+        Ok(o) => {
+            eprintln!(
+                "SKIPPED: {cc} cannot build this: {}",
+                String::from_utf8_lossy(&o.stderr)
+            );
+            None
+        }
+        Err(_) => {
+            eprintln!("SKIPPED: {cc} is not installed");
+            None
+        }
+    }
+}
+
+fn gate_with(
+    dir: &Path,
+    metrics: &str,
+    base: &str,
+    head: &str,
+    extra: &[&str],
+) -> std::process::Output {
+    std::fs::write(
+        dir.join("blamegraph.toml"),
+        format!(
+            "[run]\nruns = 5\nwarmup = 0\nmetrics = {metrics}\ncall_graph = \"dwarf\"\n\
+             [filter]\nexclude = [\"[unknown]\"]\n"
+        ),
+    )
+    .unwrap();
+    let mut c = Command::cargo_bin("blamegraph").unwrap();
+    c.current_dir(dir)
+        .env(
+            "BLAMEGRAPH_SHIM",
+            target_dir().join("libblamegraph_shim.so"),
+        )
+        .args(["gate", "--base", base, "--head", head, "--out", "out"])
+        .args(extra);
+    c.output().unwrap()
+}
+
+fn verdict_notes(dir: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(dir.join("out/verdict.json")).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    v["notes"]
+        .as_array()
+        .map(|a| a.iter().map(|n| n.as_str().unwrap().to_owned()).collect())
+        .unwrap_or_default()
+}
+
+#[test]
+fn static_glibc_program_says_why_allocations_are_missing() {
+    if !enabled() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let Some(exe) = build_c(dir.path(), "cc", "spin-static", &["-static"]) else {
+        return;
+    };
+    let e = exe.display();
+    let o = gate_with(
+        dir.path(),
+        "[\"cpu\", \"alloc\"]",
+        &format!("{e} base"),
+        &format!("{e} head"),
+        &[],
+    );
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        err.contains("allocation metric unavailable: the program is statically linked (glibc)"),
+        "{}",
+        describe(&o)
+    );
+    assert!(
+        err.contains("blamegraph_alloc.c"),
+        "the message must say how to fix it: {err}"
+    );
+    let notes = verdict_notes(dir.path());
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.starts_with("allocation metric unavailable")),
+        "the verdict must carry the reason: {notes:?}"
+    );
+    let md = std::fs::read_to_string(dir.path().join("out/report.md")).unwrap_or_default();
+    assert!(
+        md.is_empty() || md.contains("allocation metric unavailable"),
+        "{md}"
+    );
+    // No zeros pretending to be a measurement.
+    let run = std::fs::read_dir(dir.path().join("out/head"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    assert!(!run.join("alloc_count.folded").exists());
+}
+
+#[test]
+fn static_c_program_with_the_c_recorder_is_measured() {
+    if !enabled() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let rec =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../blamegraph-alloc/c/blamegraph_alloc.c");
+    let Some(exe) = build_c(
+        dir.path(),
+        "cc",
+        "spin-recorded",
+        &[
+            "-static",
+            "-pthread",
+            rec.to_str().unwrap(),
+            "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free",
+            "-Wl,--wrap=posix_memalign,--wrap=aligned_alloc,--wrap=memalign",
+        ],
+    ) else {
+        return;
+    };
+    let e = exe.display();
+    let o = gate_with(
+        dir.path(),
+        "[\"cpu\", \"alloc\"]",
+        &format!("{e} base"),
+        &format!("{e} head"),
+        &[],
+    );
+    assert_eq!(o.status.code(), Some(1), "{}", describe(&o));
+    let v: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.path().join("out/verdict.json")).unwrap(),
+    )
+    .unwrap();
+    let found =
+        v["culprits"].as_array().unwrap().iter().any(|c| {
+            c["kind"] == "alloc_count" && c["name"].as_str().unwrap().contains("build_index")
+        });
+    assert!(found, "{}", describe(&o));
+}
+
+/// Builds the `regress` example of `blamegraph-alloc` for the musl target (release).
+fn musl_regress() -> Option<PathBuf> {
+    let target = format!("{}-unknown-linux-musl", std::env::consts::ARCH);
+    let o = std::process::Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
+        .args([
+            "build",
+            "--release",
+            "-q",
+            "-p",
+            "blamegraph-alloc",
+            "--example",
+            "regress",
+            "--target",
+            &target,
+        ])
+        .output()
+        .unwrap();
+    if !o.status.success() {
+        eprintln!(
+            "SKIPPED: cannot build for {target}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        return None;
+    }
+    let base = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target"),
+        PathBuf::from,
+    );
+    Some(base.join(target).join("release/examples/regress"))
+}
+
+#[test]
+fn static_musl_rust_regression_is_caught_through_blamegraph_alloc() {
+    if !enabled() {
+        return;
+    }
+    let Some(exe) = musl_regress() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let e = exe.display();
+    // The shim cannot see this binary; blamegraph-alloc inside it can.
+    let o = gate_with(
+        dir.path(),
+        "[\"cpu\", \"alloc\"]",
+        &format!("{e} base 100000000"),
+        &format!("{e} head 100000000"),
+        &[],
+    );
+    assert_eq!(o.status.code(), Some(1), "{}", describe(&o));
+    assert!(
+        !String::from_utf8_lossy(&o.stderr).contains("allocation metric"),
+        "{}",
+        describe(&o)
+    );
+    let v: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.path().join("out/verdict.json")).unwrap(),
+    )
+    .unwrap();
+    let found =
+        v["culprits"].as_array().unwrap().iter().any(|c| {
+            c["kind"] == "alloc_count" && c["name"].as_str().unwrap().contains("build_index")
+        });
+    assert!(found, "{}", describe(&o));
+}
+
+#[test]
+fn go_style_allocation_profiles_feed_the_alloc_metric() {
+    if !enabled() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let tb = testbed();
+    // Stands in for a Go binary: burns CPU like the testbed, then writes a real Go `allocs`
+    // profile (captured with examples/go/main.go) to the path blamegraph provides.
+    let script = dir.path().join("app.sh");
+    std::fs::write(
+        &script,
+        format!(
+            "#!/bin/sh\n{} cpu \"$1\" >/dev/null\nif [ -n \"$BLAMEGRAPH_ALLOC_PROFILE\" ]; then cp {}/go-allocs-\"$1\".pb.gz \"$BLAMEGRAPH_ALLOC_PROFILE\"; fi\n",
+            tb.display(),
+            fixtures.display()
+        ),
+    )
+    .unwrap();
+    std::process::Command::new("chmod")
+        .arg("+x")
+        .arg(&script)
+        .status()
+        .unwrap();
+    let s = script.display();
+    let profile = dir.path().join("profile.pb.gz");
+    let o = gate_with(
+        dir.path(),
+        "[\"cpu\", \"alloc\"]",
+        &format!("{s} base"),
+        &format!("{s} head"),
+        &["--alloc-profile", profile.to_str().unwrap()],
+    );
+    let v: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.path().join("out/verdict.json")).unwrap(),
+    )
+    .unwrap();
+    let found = v["findings"].as_array().unwrap().iter().any(|f| {
+        f["kind"] == "alloc_count" && f["name"].as_str().unwrap().contains("main.buildIndex")
+    });
+    assert!(found, "{}", describe(&o));
+}
+
+#[test]
+fn program_with_statically_linked_jemalloc_is_reported_as_partial() {
+    if !enabled() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let Some(exe) = build_c(
+        dir.path(),
+        "cc",
+        "spin-jemalloc",
+        &[
+            "-Wl,-Bstatic",
+            "-ljemalloc",
+            "-Wl,-Bdynamic",
+            "-lpthread",
+            "-lstdc++",
+            "-lm",
+            "-ldl",
+        ],
+    ) else {
+        return;
+    };
+    let e = exe.display();
+    let o = gate_with(
+        dir.path(),
+        "[\"cpu\", \"alloc\"]",
+        &format!("{e} base"),
+        &format!("{e} head"),
+        &[],
+    );
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(
+        err.contains("allocation metric partial: the program embeds"),
+        "{}",
+        describe(&o)
+    );
+}
