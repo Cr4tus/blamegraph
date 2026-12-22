@@ -4,7 +4,7 @@
 FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends linux-perf gcc git \
+ && apt-get install -y --no-install-recommends linux-perf gcc git valgrind \
  && rm -rf /var/lib/apt/lists/* \
  && rustup toolchain install stable --profile minimal --component rustfmt --component clippy \
  && rustup default stable \

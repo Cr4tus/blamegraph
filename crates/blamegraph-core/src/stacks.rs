@@ -1,0 +1,248 @@
+//! Call-stack quality: can the sampled stacks support function-level blame?
+//!
+//! Release builds often omit frame pointers, so `perf` (in `fp` mode) records stacks that are
+//! one frame deep, cut off in the middle of the program, or full of `[unknown]`. Every
+//! per-function number is then wrong without any error. This module measures how many samples
+//! look unusable and says how to fix the build or the collection mode.
+
+use serde::{Deserialize, Serialize};
+
+use crate::config::QualityConfig;
+use crate::folded::Folded;
+
+/// Functions that normally sit at the bottom of a complete user-space stack.
+const ROOT_NAMES: &[&str] = &[
+    "_start",
+    "main",
+    "start_thread",
+    "thread_start",
+    "clone",
+    "clone3",
+    "__clone",
+    "__clone3",
+    "__libc_start_main",
+    "__libc_start_call_main",
+    "_dl_start",
+    "_dl_start_user",
+    "__libc_start_main_impl",
+    "__start",
+];
+
+/// Prefixes of root frames: runtime entry points of Rust (`std::rt::`, `std::sys::`) and
+/// glibc.
+const ROOT_PREFIXES: &[&str] = &["std::rt::", "std::sys::", "__libc_start", "_dl_"];
+
+/// Whether a bottom frame looks like a real program or thread entry point.
+pub fn is_root_frame(name: &str) -> bool {
+    ROOT_NAMES.contains(&name)
+        || ROOT_PREFIXES.iter().any(|p| name.starts_with(p))
+        || name.contains("thread_start")
+        || name.contains("lang_start")
+}
+
+/// How usable the stacks are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Grade {
+    /// Stacks look complete.
+    Good,
+    /// A noticeable share of samples is unusable.
+    Degraded,
+    /// Most samples are unusable; per-function results cannot be trusted.
+    Poor,
+    /// Too few samples to judge.
+    Insufficient,
+}
+
+/// Measurements over a set of samples.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StackQuality {
+    /// Samples examined.
+    pub samples: u64,
+    /// Mean number of frames per sample.
+    pub mean_depth: f64,
+    /// Share of samples with a single frame.
+    pub depth1_share: f64,
+    /// Share of samples whose innermost frame is `[unknown]`.
+    pub unknown_leaf_share: f64,
+    /// Share of all frames that are `[unknown]`.
+    pub unknown_frame_share: f64,
+    /// Share of samples whose outermost frame is not a program or thread entry point, so the
+    /// chain was cut off.
+    pub truncated_share: f64,
+    /// Share of samples that are one frame deep, start unknown or are cut off.
+    pub bad_share: f64,
+    /// Overall grade.
+    pub grade: Grade,
+}
+
+/// Measures the stacks of a profile.
+pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
+    let (mut samples, mut frames, mut unknown_frames) = (0u64, 0u64, 0u64);
+    let (mut d1, mut unk_leaf, mut trunc, mut bad) = (0u64, 0u64, 0u64, 0u64);
+    for (stack, w) in folded.iter() {
+        let parts: Vec<&str> = stack.split(';').collect();
+        samples += w;
+        frames += w * parts.len() as u64;
+        unknown_frames += w * parts.iter().filter(|p| **p == "[unknown]").count() as u64;
+        let shallow = parts.len() == 1;
+        let leaf_unknown = parts.last() == Some(&"[unknown]");
+        let cut = !is_root_frame(parts[0]);
+        d1 += u64::from(shallow) * w;
+        unk_leaf += u64::from(leaf_unknown) * w;
+        trunc += u64::from(cut) * w;
+        bad += u64::from(shallow || leaf_unknown || cut) * w;
+    }
+    let share = |n: u64| {
+        if samples == 0 {
+            0.0
+        } else {
+            n as f64 / samples as f64
+        }
+    };
+    let bad_share = share(bad);
+    let grade = if samples < cfg.min_samples {
+        Grade::Insufficient
+    } else if bad_share > cfg.max_bad_share {
+        Grade::Poor
+    } else if bad_share > cfg.warn_bad_share {
+        Grade::Degraded
+    } else {
+        Grade::Good
+    };
+    StackQuality {
+        samples,
+        mean_depth: if samples == 0 {
+            0.0
+        } else {
+            frames as f64 / samples as f64
+        },
+        depth1_share: share(d1),
+        unknown_leaf_share: share(unk_leaf),
+        unknown_frame_share: if frames == 0 {
+            0.0
+        } else {
+            unknown_frames as f64 / frames as f64
+        },
+        truncated_share: share(trunc),
+        bad_share,
+        grade,
+    }
+}
+
+impl StackQuality {
+    /// Human-readable warning with the exact fixes, or `None` for good stacks.
+    pub fn advice(&self) -> Option<String> {
+        if matches!(self.grade, Grade::Good | Grade::Insufficient) {
+            return None;
+        }
+        let mut why = Vec::new();
+        if self.depth1_share > 0.2 {
+            why.push(format!(
+                "{:.0}% of samples have a single frame",
+                self.depth1_share * 100.0
+            ));
+        }
+        if self.unknown_leaf_share > 0.1 || self.unknown_frame_share > 0.2 {
+            why.push(format!(
+                "{:.0}% of samples start in an unknown function",
+                self.unknown_leaf_share * 100.0
+            ));
+        }
+        if self.truncated_share > 0.2 {
+            why.push(format!(
+                "{:.0}% of stacks stop before reaching main or a thread entry point",
+                self.truncated_share * 100.0
+            ));
+        }
+        let verdict = if self.grade == Grade::Poor {
+            "Call stacks are unusable"
+        } else {
+            "Call stacks are partly unusable"
+        };
+        Some(format!(
+            "{verdict} ({}); function-level blame may be wrong. Fix one of: build with frame \
+             pointers (Rust: RUSTFLAGS=\"-C force-frame-pointers=yes\"; C and C++: \
+             -fno-omit-frame-pointer) and debug info (Rust: debug = 1 in the profile; C: -g); \
+             or set run.call_graph = \"dwarf\" (raise run.dwarf_stack_bytes for deep stacks); \
+             or run.call_graph = \"auto\". Run `blamegraph doctor` to check the binary.",
+            why.join(", ")
+        ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn q(text: &str) -> StackQuality {
+        assess(&Folded::parse(text).unwrap(), &QualityConfig::default())
+    }
+
+    #[test]
+    fn complete_stacks_are_good() {
+        let r = q("_start;main;a;b 60\n_start;main;c 40\n");
+        assert_eq!(r.grade, Grade::Good);
+        assert_eq!(r.bad_share, 0.0);
+        assert!(r.advice().is_none());
+        assert!((r.mean_depth - 3.6).abs() < 1e-9);
+    }
+
+    #[test]
+    fn flat_stacks_are_poor() {
+        let r = q("hot_loop 90\nmain;x 10\n");
+        assert_eq!(r.grade, Grade::Poor);
+        assert!((r.depth1_share - 0.9).abs() < 1e-9);
+        let a = r.advice().unwrap();
+        assert!(a.contains("force-frame-pointers=yes"));
+        assert!(a.contains("-fno-omit-frame-pointer"));
+        assert!(a.contains("dwarf"));
+    }
+
+    #[test]
+    fn truncated_chains_are_counted() {
+        let r = q("parse;hot_loop 80\nmain;a;b 20\n");
+        assert!((r.truncated_share - 0.8).abs() < 1e-9);
+        assert_eq!(r.grade, Grade::Poor);
+    }
+
+    #[test]
+    fn unknown_frames_are_counted() {
+        let r = q("main;a;[unknown] 70\nmain;b 30\n");
+        assert!((r.unknown_leaf_share - 0.7).abs() < 1e-9);
+        assert!((r.unknown_frame_share - 70.0 * 1.0 / (70.0 * 3.0 + 60.0)).abs() < 1e-9);
+        assert_eq!(r.grade, Grade::Poor);
+    }
+
+    #[test]
+    fn degraded_between_thresholds() {
+        let r = q("main;a;b 70\nhot 30\n");
+        assert_eq!(r.grade, Grade::Degraded);
+        assert!(r.advice().unwrap().contains("partly unusable"));
+    }
+
+    #[test]
+    fn few_samples_are_insufficient_and_empty_is_safe() {
+        assert_eq!(q("hot 5\n").grade, Grade::Insufficient);
+        let e = assess(&Folded::new(), &QualityConfig::default());
+        assert_eq!(e.grade, Grade::Insufficient);
+        assert_eq!(e.bad_share, 0.0);
+    }
+
+    #[test]
+    fn recognises_roots() {
+        for r in [
+            "main",
+            "_start",
+            "start_thread",
+            "std::rt::lang_start",
+            "std::sys::thread::unix::Thread::new::thread_start",
+            "__libc_start_call_main",
+            "clone3",
+        ] {
+            assert!(is_root_frame(r), "{r}");
+        }
+        assert!(!is_root_frame("hot_loop"));
+        assert!(!is_root_frame("[unknown]"));
+    }
+}
