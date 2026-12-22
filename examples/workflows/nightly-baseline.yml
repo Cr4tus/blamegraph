@@ -1,9 +1,11 @@
-# Nightly: store a baseline from main. Pull requests then only run head (see docs/ci-setup.md).
+# Nightly: record a baseline from main. Pull requests then build and run only the head and
+# compare it with the stored runs (see "Baseline artifact mode" in docs/ci-setup.md).
 name: Nightly baseline
 
 on:
   schedule:
     - cron: "30 2 * * *"
+  workflow_dispatch:
 
 jobs:
   baseline:
@@ -14,13 +16,11 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
           sudo sysctl kernel.perf_event_paranoid=-1
-      - run: cargo build --release
-        env:
-          RUSTFLAGS: -C force-frame-pointers=yes
-      - name: Record baseline runs
-        run: blamegraph run --base ./target/release/myapp --head ./target/release/myapp --runs 20 --out baseline
-      - uses: actions/upload-artifact@v4
+      - uses: Cr4tus/blamegraph@v0.1.0
         with:
-          name: perf-baseline
-          path: baseline
-          retention-days: 14
+          mode: record-baseline
+          build-cmd: cargo build --release
+          bin: target/release/myapp
+          env: RUSTFLAGS=-C force-frame-pointers=yes
+          runs: "20"
+          artifact-name: perf-baseline

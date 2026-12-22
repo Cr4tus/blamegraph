@@ -3,14 +3,54 @@ description: Fail a pull request on a statistically confirmed performance regres
 author: Dan-Ioan Sabau
 
 inputs:
+  mode:
+    description: >-
+      `gate` compares and fails on a regression. `record-baseline` only profiles head and
+      uploads the runs, to be used later through `baseline`.
+    required: false
+    default: gate
+  base-ref:
+    description: >-
+      Git revision to build as the base. Default: the pull request base commit. Needs full
+      history (actions/checkout with fetch-depth 0).
+    required: false
+  head-ref:
+    description: Git revision to build as the head. Default is the checked-out commit (HEAD).
+    required: false
+  build-cmd:
+    description: Shell command that builds the program, run in a checkout of each ref.
+    required: false
+  bin:
+    description: Built executable, relative to workdir, for example target/release/myapp.
+    required: false
+  args:
+    description: Arguments for the program, as one shell-style string.
+    required: false
+  workdir:
+    description: Directory inside the repository to build and run in. Default is the root.
+    required: false
+  env:
+    description: Extra environment for the build and the program, one KEY=VALUE per line.
+    required: false
+  cache-dir:
+    description: >-
+      Directory that keeps built binaries between runs (restore it with actions/cache). The
+      build recipe also sees it as BLAMEGRAPH_CACHE_DIR.
+    required: false
+  build-timeout:
+    description: Build time limit in seconds.
+    required: false
+    default: "1800"
   base-cmd:
-    description: Command that runs the base version of the program.
+    description: Command of the base version, instead of base-ref and build-cmd.
     required: false
   head-cmd:
-    description: Command that runs the head version of the program.
-    required: true
+    description: Command of the head version, instead of head-ref and build-cmd.
+    required: false
   baseline:
-    description: Directory with a stored baseline result, used instead of base-cmd.
+    description: >-
+      Directory with a stored baseline (from mode record-baseline), used instead of building
+      the base ref.
     required: false
   runs:
     description: Runs per version.
@@ -36,9 +76,15 @@ inputs:
     required: false
     default: ${{ github.token }}
   comment:
-    description: Whether to post or update a pull request comment.
+    description: >-
+      Whether to post or update a pull request comment. Never done for pull requests from forks;
+      see docs/ci-setup.md for the safe two-workflow setup.
     required: false
     default: "true"
+  artifact-name:
+    description: Name of the uploaded artifact.
+    required: false
+    default: blamegraph
   out:
     description: Result directory.
     required: false
@@ -80,12 +126,22 @@ runs:
         echo "bin=$dir/${name}/blamegraph" >> "$GITHUB_OUTPUT"
         echo "shim=$dir/${name}/libblamegraph_shim.so" >> "$GITHUB_OUTPUT"
 
-    - name: Run gate
+    - name: Run blamegraph
       id: gate
       shell: bash
       env:
         BIN: ${{ steps.install.outputs.bin }}
         BLAMEGRAPH_SHIM: ${{ steps.install.outputs.shim }}
+        MODE: ${{ inputs.mode }}
+        BASE_REF: ${{ inputs.base-ref }}
+        HEAD_REF: ${{ inputs.head-ref }}
+        BUILD_CMD: ${{ inputs.build-cmd }}
+        PROG_BIN: ${{ inputs.bin }}
+        PROG_ARGS: ${{ inputs.args }}
+        WORKDIR: ${{ inputs.workdir }}
+        PROG_ENV: ${{ inputs.env }}
+        CACHE_DIR: ${{ inputs.cache-dir }}
+        BUILD_TIMEOUT: ${{ inputs.build-timeout }}
         BASE_CMD: ${{ inputs.base-cmd }}
         HEAD_CMD: ${{ inputs.head-cmd }}
         BASELINE: ${{ inputs.baseline }}
@@ -93,36 +149,79 @@ runs:
         METRICS: ${{ inputs.metrics }}
         CONFIG: ${{ inputs.config }}
         OUT: ${{ inputs.out }}
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       run: |
         set -uo pipefail
-        args=(gate --head "$HEAD_CMD" --runs "$RUNS" --metrics "$METRICS" --out "$OUT")
-        if [ -n "$BASE_CMD" ]; then args+=(--base "$BASE_CMD"); fi
-        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        case "$MODE" in
+          gate) sub=gate ;;
+          record-baseline) sub=run ;;
+          *) echo "::error::mode must be gate or record-baseline"; echo "exit-code=2" >> "$GITHUB_OUTPUT"; exit 0 ;;
+        esac
+        args=("$sub" --runs "$RUNS" --metrics "$METRICS" --out "$OUT")
         if [ -f "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
-        if [ -n "$BASE_SHA" ] && [ -n "$HEAD_SHA" ]; then
-          args+=(--git-base "$BASE_SHA" --git-head "$HEAD_SHA")
+        if [ -n "$HEAD_CMD" ]; then
+          # Two ready-made commands.
+          args+=(--head "$HEAD_CMD")
+          if [ -n "$BASE_CMD" ]; then args+=(--base "$BASE_CMD"); fi
+          if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+          if [ "$sub" = gate ] && [ -n "$PR_BASE_SHA" ] && [ -n "$PR_HEAD_SHA" ]; then
+            args+=(--git-base "$PR_BASE_SHA" --git-head "$PR_HEAD_SHA")
+          fi
+        else
+          # Build the refs. The base defaults to the pull request base commit.
+          if [ "$sub" = gate ]; then
+            if [ -n "$BASELINE" ]; then
+              args+=(--baseline "$BASELINE")
+            elif [ -n "$BASE_REF" ]; then
+              args+=(--base-ref "$BASE_REF")
+            elif [ -n "$PR_BASE_SHA" ]; then
+              args+=(--base-ref "$PR_BASE_SHA")
+            fi
+          fi
+          if [ -n "$HEAD_REF" ]; then args+=(--head-ref "$HEAD_REF"); fi
+          if [ -n "$BUILD_CMD" ]; then args+=(--build "$BUILD_CMD"); fi
+          if [ -n "$PROG_BIN" ]; then args+=(--bin "$PROG_BIN"); fi
+          if [ -n "$PROG_ARGS" ]; then args+=("--args=$PROG_ARGS"); fi
+          if [ -n "$WORKDIR" ]; then args+=(--workdir "$WORKDIR"); fi
+          if [ -n "$CACHE_DIR" ]; then args+=(--cache-dir "$CACHE_DIR"); fi
+          args+=(--build-timeout "$BUILD_TIMEOUT")
+          while IFS= read -r line; do
+            line="${line%$'\r'}"
+            if [ -n "$line" ]; then args+=(--env "$line"); fi
+          done <<< "$PROG_ENV"
         fi
         "$BIN" "${args[@]}"
         code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         exit 0
 
+    - name: Record the pull request number
+      if: ${{ github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        PR: ${{ github.event.pull_request.number }}
+        OUT: ${{ inputs.out }}
+      run: |
+        # Read by a separate workflow_run workflow that posts the comment (docs/ci-setup.md).
+        mkdir -p "$OUT"
+        echo "$PR" > "$OUT/pr-number"
+
     - name: Upload flamegraph and verdict
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: blamegraph
+        name: ${{ inputs.artifact-name }}
         path: |
-          ${{ inputs.out }}/diff.svg
+          ${{ inputs.mode == 'record-baseline' && inputs.out || format('{0}/diff.svg', inputs.out) }}
           ${{ inputs.out }}/verdict.json
           ${{ inputs.out }}/report.md
           ${{ inputs.out }}/report.sarif
+          ${{ inputs.out }}/pr-number
         if-no-files-found: warn
 
     - name: Comment on the pull request
-      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      if: ${{ inputs.mode == 'gate' && inputs.comment == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true }}
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}

@@ -1,4 +1,9 @@
 # Copy to .github/workflows/perf.yml in your repository.
+#
+# One step: the action checks out the pull request's base commit and the head into temporary
+# worktrees, builds both with the recipe below, profiles them in interleaved order and comments.
+# Pull requests from forks get a read-only token, so the action does not comment on them; use
+# perf-fork-safe.yml and perf-comment.yml instead if you accept fork pull requests.
 name: Performance gate
 
 on:
@@ -13,20 +18,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0       # both the base and the head commit must be present
       - name: Allow perf
         run: |
           sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
           sudo sysctl kernel.perf_event_paranoid=-1
-      - name: Build base and head
-        run: |
-          git worktree add ../base "${{ github.event.pull_request.base.sha }}"
-          (cd ../base && cargo build --release && cp target/release/myapp /tmp/myapp-base)
-          cargo build --release && cp target/release/myapp /tmp/myapp-head
-        env:
-          RUSTFLAGS: -C force-frame-pointers=yes
       - uses: Cr4tus/blamegraph@v0.1.0
         with:
-          base-cmd: /tmp/myapp-base --bench
-          head-cmd: /tmp/myapp-head --bench
+          build-cmd: cargo build --release
+          bin: target/release/myapp
+          args: --bench
+          env: RUSTFLAGS=-C force-frame-pointers=yes
           runs: "15"

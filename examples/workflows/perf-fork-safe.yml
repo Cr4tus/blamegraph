@@ -1,0 +1,35 @@
+# Copy to .github/workflows/perf.yml. First half of the fork-safe setup.
+#
+# This workflow runs the code of the pull request, so it must have no secrets and a read-only
+# token. It therefore never comments; it uploads the report as an artifact. A second workflow,
+# perf-comment.yml, runs from the default branch, reads the artifact as plain data and posts the
+# comment. Do not use `pull_request_target` to check out and run pull request code: that gives
+# untrusted code a token with write access.
+name: Performance gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Allow perf
+        run: |
+          sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
+          sudo sysctl kernel.perf_event_paranoid=-1
+      - uses: Cr4tus/blamegraph@v0.1.0
+        with:
+          build-cmd: cargo build --release
+          bin: target/release/myapp
+          env: RUSTFLAGS=-C force-frame-pointers=yes
+          comment: "false"
+          # The artifact name must match perf-comment.yml.
+          artifact-name: blamegraph
