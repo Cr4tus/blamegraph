@@ -7,7 +7,7 @@ Only the latest released version receives security fixes.
 ## Reporting a vulnerability
 
 Please do not open a public issue. Report privately through GitHub's "Report a vulnerability"
-feature on the repository's Security tab, or by email to TODO(author). Include what you found,
+feature on the repository's Security tab. Include what you found,
 how to reproduce it and the version. You should get a first answer within a week.
 
 ## Scope notes

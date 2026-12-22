@@ -8,4 +8,4 @@ We want this project to be a respectful place to work on software.
 * Stay on topic in issues and pull requests.
 
 Maintainers may edit or remove comments, close issues and block people who break these rules.
-Report problems to TODO(author). Reports are handled privately and in good faith.
+Report problems privately through GitHub (a private security advisory, or a message to @Cr4tus). Reports are handled privately and in good faith.

@@ -39,7 +39,7 @@ or `--privileged` for a throwaway CI container. The repository's `Containerfile`
 Build base and head, then compare:
 
 ```yaml
-- uses: TODO(author)/blamegraph@v0.1.0
+- uses: Cr4tus/blamegraph@v0.1.0
   with:
     base-cmd: /tmp/myapp-base --bench
     head-cmd: /tmp/myapp-head --bench

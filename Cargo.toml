@@ -8,8 +8,8 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-repository = "TODO(author)"
-authors = ["TODO(author)"]
+repository = "https://github.com/Cr4tus/blamegraph"
+authors = ["Dan-Ioan Sabau"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

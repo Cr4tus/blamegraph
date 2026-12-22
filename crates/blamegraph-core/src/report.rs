@@ -217,7 +217,7 @@ pub fn sarif(v: &Verdict) -> String {
         "runs": [{
             "tool": {"driver": {
                 "name": "blamegraph",
-                "informationUri": "TODO(author)",
+                "informationUri": "https://github.com/Cr4tus/blamegraph",
                 "rules": [{
                     "id": "blamegraph/regression",
                     "shortDescription": {"text": "Statistically confirmed performance regression"}

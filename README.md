@@ -98,7 +98,7 @@ Details: [statistics](docs/statistics.md), [how it works](docs/how-it-works.md),
 ## GitHub Action
 
 ```yaml
-- uses: TODO(author)/blamegraph@v0.1.0
+- uses: Cr4tus/blamegraph@v0.1.0
   with:
     base-cmd: /tmp/myapp-base --bench
     head-cmd: /tmp/myapp-head --bench
