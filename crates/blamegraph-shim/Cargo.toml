@@ -12,6 +12,10 @@ publish = false
 [lib]
 crate-type = ["cdylib", "lib"]
 
+[dependencies]
+# Reuses the lock-free stack table, so the shim and the Rust allocator wrapper aggregate alike.
+blamegraph-alloc = { version = "0.1.0", path = "../blamegraph-alloc" }
+
 # The shim has to call into glibc and export `malloc`, so it cannot forbid unsafe code like
 # the other crates. Every unsafe block must carry a SAFETY comment.
 [lints.rust]
@@ -20,3 +24,6 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(blamegraph_check)'] }
 
 [lints.clippy]
 undocumented_unsafe_blocks = "deny"
+
+[dev-dependencies]
+tempfile = "3.27.0"
