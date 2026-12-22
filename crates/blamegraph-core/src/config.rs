@@ -33,6 +33,8 @@ pub struct Thresholds {
     pub lock: Threshold,
     /// Latency percentiles, milliseconds.
     pub latency: Threshold,
+    /// Instructions retired per function.
+    pub instructions: Threshold,
 }
 
 impl Default for Thresholds {
@@ -45,6 +47,7 @@ impl Default for Thresholds {
             alloc_count: t(0.10, 100.0),
             lock: t(0.20, 50.0),
             latency: t(0.10, 0.1),
+            instructions: t(0.01, 100_000.0),
         }
     }
 }
@@ -59,6 +62,7 @@ impl Thresholds {
             Family::AllocCount => self.alloc_count,
             Family::Lock => self.lock,
             Family::Latency => self.latency,
+            Family::Instructions => self.instructions,
         }
     }
 }
@@ -125,6 +129,12 @@ pub struct StatsConfig {
     pub max_cv: f64,
     /// Seed for every random choice.
     pub seed: u64,
+    /// Deterministic metrics: relative differences below this are environment jitter (ASLR,
+    /// environment size) and never count as a change.
+    pub noise_floor: f64,
+    /// Fewer runs per side than this is inconclusive when only deterministic metrics are
+    /// collected.
+    pub min_runs_deterministic: usize,
 }
 
 impl Default for StatsConfig {
@@ -136,6 +146,8 @@ impl Default for StatsConfig {
             min_runs: 5,
             max_cv: 0.30,
             seed: 1,
+            noise_floor: 0.002,
+            min_runs_deterministic: 3,
         }
     }
 }
@@ -154,8 +166,14 @@ pub struct RunConfig {
     pub metrics: Vec<String>,
     /// Whether `perf script` should demangle symbols.
     pub demangle: bool,
-    /// `perf record` call-graph mode: `fp`, `dwarf` or `lbr`.
+    /// `perf record` call-graph mode: `fp`, `dwarf`, `lbr` or `auto`.
     pub call_graph: String,
+    /// Bytes of stack copied per sample in `dwarf` mode (multiple of 8, at most 65528).
+    pub dwarf_stack_bytes: u32,
+    /// Source of the `instructions` metric: `perf` (hardware counter), `callgrind`
+    /// (valgrind, deterministic, 20 to 50 times slower) or `auto` (perf if the machine has
+    /// the counter, callgrind otherwise).
+    pub instructions_source: String,
     /// How often to time the whole command when the `latency` metric is on and the program
     /// writes no latency file itself.
     pub latency_iterations: usize,
@@ -170,7 +188,48 @@ impl Default for RunConfig {
             metrics: vec!["cpu".into()],
             demangle: true,
             call_graph: "fp".into(),
+            dwarf_stack_bytes: 8192,
+            instructions_source: "auto".into(),
             latency_iterations: 20,
+        }
+    }
+}
+
+impl RunConfig {
+    /// Whether a metric source is enabled.
+    pub fn wants(&self, metric: &str) -> bool {
+        self.metrics.iter().any(|m| m == metric)
+    }
+
+    /// Whether only callgrind instruction counts are collected (see
+    /// [`Config::deterministic_only`]).
+    pub fn deterministic_only(&self) -> bool {
+        self.metrics == ["instructions"] && self.instructions_source == "callgrind"
+    }
+}
+
+/// What to do about samples whose call stacks are unusable.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct QualityConfig {
+    /// `inconclusive` turns a passing verdict into an inconclusive one when the stacks are
+    /// poor, `warn` only reports it, `off` skips the check.
+    pub action: String,
+    /// Share of unusable samples above which a warning is printed.
+    pub warn_bad_share: f64,
+    /// Share of unusable samples above which the stacks count as poor.
+    pub max_bad_share: f64,
+    /// Fewer CPU samples than this per group are too few to judge.
+    pub min_samples: u64,
+}
+
+impl Default for QualityConfig {
+    fn default() -> Self {
+        Self {
+            action: "inconclusive".into(),
+            warn_bad_share: 0.2,
+            max_bad_share: 0.5,
+            min_samples: 50,
         }
     }
 }
@@ -281,9 +340,11 @@ pub struct Config {
     pub baseline: BaselineConfig,
     /// Building two git refs.
     pub build: BuildConfig,
+    /// Call-stack quality check.
+    pub quality: QualityConfig,
 }
 
-const KNOWN_METRICS: [&str; 4] = ["cpu", "alloc", "lock", "latency"];
+const KNOWN_METRICS: [&str; 5] = ["cpu", "alloc", "lock", "latency", "instructions"];
 
 impl Config {
     /// Parses and validates a TOML document.
@@ -317,8 +378,33 @@ impl Config {
         if self.run.sample_hz == 0 {
             return bad("run.sample_hz must be positive");
         }
-        if !["fp", "dwarf", "lbr"].contains(&self.run.call_graph.as_str()) {
-            return bad("run.call_graph must be fp, dwarf or lbr");
+        if !["fp", "dwarf", "lbr", "auto"].contains(&self.run.call_graph.as_str()) {
+            return bad("run.call_graph must be fp, dwarf, lbr or auto");
+        }
+        let d = self.run.dwarf_stack_bytes;
+        if d == 0 || d & 7 != 0 || d > 65528 {
+            return bad("run.dwarf_stack_bytes must be a multiple of 8 between 8 and 65528");
+        }
+        if !["auto", "perf", "callgrind"].contains(&self.run.instructions_source.as_str()) {
+            return bad("run.instructions_source must be auto, perf or callgrind");
+        }
+        if !["inconclusive", "warn", "off"].contains(&self.quality.action.as_str()) {
+            return bad("quality.action must be inconclusive, warn or off");
+        }
+        let q = &self.quality;
+        if !(0.0..=1.0).contains(&q.warn_bad_share)
+            || !(0.0..=1.0).contains(&q.max_bad_share)
+            || q.warn_bad_share > q.max_bad_share
+        {
+            return bad(
+                "quality.warn_bad_share and quality.max_bad_share must be in [0, 1] with warn <= max",
+            );
+        }
+        if !(0.0..1.0).contains(&self.stats.noise_floor) {
+            return bad("stats.noise_floor must be in [0, 1)");
+        }
+        if self.stats.min_runs_deterministic < 2 {
+            return bad("stats.min_runs_deterministic must be at least 2");
         }
         if self.run.latency_iterations == 0 {
             return bad("run.latency_iterations must be at least 1");
@@ -345,12 +431,20 @@ impl Config {
             self.thresholds.alloc_count,
             self.thresholds.lock,
             self.thresholds.latency,
+            self.thresholds.instructions,
         ] {
             if t.min_rel < 0.0 || t.min_abs < 0.0 {
                 return bad("thresholds must not be negative");
             }
         }
         Ok(())
+    }
+
+    /// Whether every collected metric is deterministic (instruction counts from callgrind), so
+    /// that run-to-run variance is near zero and the rank test does not apply. Wall time is
+    /// ignored in that case because it is not measured under callgrind.
+    pub fn deterministic_only(&self) -> bool {
+        self.run.deterministic_only()
     }
 
     /// Whether a metric source (`cpu`, `alloc`, `lock`, `latency`) is enabled.
@@ -403,6 +497,11 @@ mod tests {
             "[build.env]\n\"A=B\" = \"x\"\n",
             "[build]\nbogus = 1\n",
             "[build]\nargs = \"not a list\"\n",
+            "[run]\ndwarf_stack_bytes = 12\n",
+            "[run]\ninstructions_source = \"x\"\n",
+            "[quality]\naction = \"x\"\n",
+            "[quality]\nwarn_bad_share = 0.9\nmax_bad_share = 0.5\n",
+            "[stats]\nnoise_floor = 1.5\n",
         ] {
             assert!(
                 matches!(Config::from_toml(bad), Err(Error::Config(_))),

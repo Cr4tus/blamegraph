@@ -8,9 +8,11 @@ unknown keys are errors. Command-line flags override the file.
 runs = 10                  # runs per version
 warmup = 1                 # unrecorded runs per version before measuring
 sample_hz = 999            # perf sampling frequency
-metrics = ["cpu"]          # any of: cpu, alloc, lock, latency
+metrics = ["cpu"]          # any of: cpu, alloc, lock, latency, instructions
 demangle = true            # let perf script demangle symbols
-call_graph = "fp"          # perf call-graph mode: fp, dwarf or lbr
+call_graph = "fp"          # perf call-graph mode: fp, dwarf, lbr or auto
+dwarf_stack_bytes = 8192   # stack copied per sample in dwarf mode (multiple of 8, at most 65528)
+instructions_source = "auto"  # auto, perf (hardware counter) or callgrind (valgrind)
 latency_iterations = 20    # whole-command timings per run when the program writes no latency file
 
 [stats]
@@ -20,6 +22,14 @@ bootstrap = 2000           # resamples
 min_runs = 5               # fewer runs per side is inconclusive
 max_cv = 0.30              # wall-time coefficient of variation above this is noisy
 seed = 1                   # seed for the bootstrap; shown in every report
+noise_floor = 0.002        # deterministic metrics: relative changes below this are jitter
+min_runs_deterministic = 3 # runs per side needed when only callgrind counts are compared
+
+[quality]
+action = "inconclusive"    # inconclusive, warn or off: what to do about unusable call stacks
+warn_bad_share = 0.2       # share of unusable samples that triggers a warning
+max_bad_share = 0.5        # share above which the stacks count as poor
+min_samples = 50           # fewer CPU samples than this are too few to judge
 
 # A change must exceed both values to count. Units: seconds, bytes, allocations,
 # futex calls, milliseconds.
@@ -41,6 +51,9 @@ min_abs = 50.0
 [thresholds.latency]
 min_rel = 0.10
 min_abs = 0.1
+[thresholds.instructions]   # instructions per function
+min_rel = 0.01
+min_abs = 100000.0
 
 [filter]
 include = []               # if not empty, only matching functions are compared
@@ -101,7 +114,14 @@ blamegraph compare --base DIR --head DIR [--baseline] [--fdr X] [--seed N] [-o D
                    [--git-base REV --git-head REV]
 blamegraph report  [DIR] [--formats md,json,sarif,svg] [--image-url URL]
 blamegraph gate    <run options> <compare options>
+blamegraph doctor  [--binary PATH]
 ```
+
+`doctor` checks `perf`, `kernel.perf_event_paranoid`, the `cpu-clock`, `cycles`,
+`instructions` and futex events, and valgrind. With `--binary` it also reads the ELF file for
+a symbol table, debug info, unwind tables and the share of functions that keep a frame
+pointer, and prints the fix for each problem. It exits with 3 when something blocks
+profiling.
 
 Add `--json` before the subcommand to print JSON instead of text.
 

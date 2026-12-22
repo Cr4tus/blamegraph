@@ -6,8 +6,10 @@
 | perf is not allowed to sample (exit 3) | `sudo sysctl kernel.perf_event_paranoid=1`, or `-1` for tracepoints. In containers add `--cap-add=PERFMON` and `--security-opt seccomp=unconfined`, or use `--privileged`. |
 | perf recorded no samples (exit 3) | The program ends too quickly. Run longer work, or raise `run.sample_hz`. |
 | command not found (exit 2) | The first word of `--base` or `--head` is not on `PATH`. Give a path. Commands are split on spaces; use quotes for arguments with spaces. Shell syntax (pipes, `&&`) is not interpreted: wrap it in `sh -c '...'`. |
-| Function names are `[unknown]` or hex | The binary lacks symbols or frame pointers. Build with debug info and frame pointers, or set `call_graph = "dwarf"`. Stripped binaries cannot be profiled. |
-| Everything is attributed to `main` | Frame pointers are missing in the profiled code (`fp` mode). See above. |
+| Function names are `[unknown]` or hex | The binary lacks symbols or frame pointers. Build with debug info and frame pointers, or set `call_graph = "dwarf"`. Stripped binaries cannot be profiled. Run `blamegraph doctor --binary PATH`. |
+| Everything is attributed to `main`, or the result says the call stacks are unusable | Frame pointers are missing in the profiled code (`fp` mode). Build with `RUSTFLAGS="-C force-frame-pointers=yes"` (Rust) or `-fno-omit-frame-pointer` (C, C++) plus debug info (`debug = 1`, `-g`), or set `call_graph = "dwarf"` (raise `dwarf_stack_bytes` for deep stacks), or `call_graph = "auto"`. A pass with poor stacks is reported as inconclusive; `[quality] action = "warn"` only warns. |
+| The `instructions` metric fails or reports no source | There is no hardware counter (virtual machines, most shared runners). Install valgrind and set `instructions_source = "callgrind"`. `blamegraph doctor` shows which events work. |
+| Callgrind runs take very long | Callgrind is 20 to 50 times slower than native. Use a short workload (a few hundred million instructions) and 3 runs per side. |
 | Result is INCONCLUSIVE (exit 4) | Fewer than `min_runs` runs, or wall-time variation above `max_cv`. Use more runs, a quieter machine, or a longer-running workload. Do not just raise `max_cv` without checking A/A noise. |
 | Alloc metric fails: shim | Pass `--shim` or set `BLAMEGRAPH_SHIM` to `libblamegraph_shim.so` from the release archive. The shim needs glibc and a dynamically linked program. |
 | Alloc frames look like `app+0x1a2b` | glibc's `backtrace_symbols` only knows exported symbols. Link with `-rdynamic` to export function names. |

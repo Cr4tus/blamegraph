@@ -69,6 +69,9 @@ pub fn markdown(v: &Verdict, max_rows: usize, image_url: Option<&str>) -> String
         headline(v.status),
         v.summary
     ));
+    for w in &v.warnings {
+        s.push_str(&format!("> **Warning:** {w}\n\n"));
+    }
 
     if !v.culprits.is_empty() {
         s.push_str("**Likely culprits**\n\n");

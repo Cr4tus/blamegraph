@@ -38,6 +38,10 @@ pub enum MetricKind {
     LatencyP99,
     /// 99.9th percentile latency in milliseconds.
     LatencyP999,
+    /// Instructions executed by a function itself.
+    InstrSelf,
+    /// Instructions executed by a function and everything it calls.
+    InstrInclusive,
 }
 
 /// Threshold group a metric belongs to.
@@ -55,6 +59,8 @@ pub enum Family {
     Lock,
     /// Latency percentiles.
     Latency,
+    /// Instruction counts.
+    Instructions,
 }
 
 impl MetricKind {
@@ -69,6 +75,7 @@ impl MetricKind {
             Self::LatencyP50 | Self::LatencyP95 | Self::LatencyP99 | Self::LatencyP999 => {
                 Family::Latency
             }
+            Self::InstrSelf | Self::InstrInclusive => Family::Instructions,
         }
     }
 
@@ -80,6 +87,7 @@ impl MetricKind {
             Family::AllocCount => "allocs",
             Family::Lock => "futex calls",
             Family::Latency => "ms",
+            Family::Instructions => "instructions",
         }
     }
 
@@ -96,6 +104,8 @@ impl MetricKind {
             Self::LatencyP95 => "latency p95",
             Self::LatencyP99 => "latency p99",
             Self::LatencyP999 => "latency p99.9",
+            Self::InstrSelf => "instructions (self)",
+            Self::InstrInclusive => "instructions (inclusive)",
         }
     }
 
@@ -103,7 +113,7 @@ impl MetricKind {
     pub fn is_function_self(self) -> bool {
         matches!(
             self,
-            Self::CpuSelf | Self::AllocBytes | Self::AllocCount | Self::Lock
+            Self::CpuSelf | Self::AllocBytes | Self::AllocCount | Self::Lock | Self::InstrSelf
         )
     }
 }
@@ -127,6 +137,34 @@ impl MetricId {
     }
 }
 
+/// Instruction counts per function: from `perf` sampling of the `instructions` event or from
+/// callgrind.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct InstrProfile {
+    /// Instructions executed in the function's own code.
+    pub self_ir: BTreeMap<String, f64>,
+    /// Instructions in the function and everything it calls.
+    pub inclusive_ir: BTreeMap<String, f64>,
+}
+
+impl InstrProfile {
+    /// Converts sampled stacks into instruction counts; every sample stands for `period`
+    /// instructions.
+    pub fn from_folded(folded: &Folded, period: f64) -> Self {
+        let scale =
+            |m: BTreeMap<String, u64>| m.into_iter().map(|(k, v)| (k, v as f64 * period)).collect();
+        Self {
+            self_ir: scale(folded.self_counts()),
+            inclusive_ir: scale(folded.inclusive_counts()),
+        }
+    }
+
+    /// Whether nothing was counted.
+    pub fn is_empty(&self) -> bool {
+        self.self_ir.is_empty()
+    }
+}
+
 /// Everything collected in one run of one version.
 #[derive(Debug, Clone, Default)]
 pub struct RunData {
@@ -144,6 +182,8 @@ pub struct RunData {
     pub lock: Option<Folded>,
     /// Per-operation latencies in milliseconds.
     pub latencies_ms: Option<Vec<f64>>,
+    /// Instruction counts per function.
+    pub instr: Option<InstrProfile>,
 }
 
 /// Scalar observations of one run, keyed by metric. Absent ids mean zero.
@@ -242,6 +282,18 @@ impl RunData {
                     if filter.allows(&f) {
                         put(kind, &f, n as f64);
                     }
+                }
+            }
+        }
+        if let Some(p) = &self.instr {
+            for (f, v) in &p.self_ir {
+                if filter.allows(f) {
+                    put(MetricKind::InstrSelf, f, *v);
+                }
+            }
+            for (f, v) in &p.inclusive_ir {
+                if filter.allows(f) {
+                    put(MetricKind::InstrInclusive, f, *v);
                 }
             }
         }

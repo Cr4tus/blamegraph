@@ -7,12 +7,14 @@
 #![deny(missing_docs)]
 
 pub mod analyze;
+pub mod callgrind;
 pub mod changes;
 pub mod config;
 pub mod folded;
 pub mod model;
 pub mod perfscript;
 pub mod report;
+pub mod stacks;
 pub mod stats;
 pub mod testing;
 

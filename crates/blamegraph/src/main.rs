@@ -1,14 +1,18 @@
 //! `blamegraph` command-line entry point.
 
 mod build;
+mod callgraph;
 mod cli;
 mod collect;
 mod commands;
+mod doctor;
+mod elfcheck;
 mod error;
 mod output;
 mod pipeline;
 mod refflow;
 mod refs;
+mod precise;
 mod runner;
 mod store;
 mod svgdiff;

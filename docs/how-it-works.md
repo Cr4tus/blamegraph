@@ -38,8 +38,59 @@ For each run of each version, in the order base, head, base, head, ...:
   p95, p99 and p99.9 are computed per run with an HdrHistogram (3 significant digits), and
   each percentile is one observation per run.
 
+* **Instructions.** `instructions` is a per-function count of executed instructions, from one
+  of two sources (`run.instructions_source`). `perf` samples the hardware `instructions`
+  event every 1,000,000 instructions (`-c`), so each sample stands for a fixed amount of work
+  instead of a time slice. `callgrind` runs the command under `valgrind --tool=callgrind`
+  and reads self and inclusive `Ir` per function from `callgrind.out`
+  (`crates/blamegraph-core/src/callgrind.rs`). `auto` takes perf if `perf stat` can count
+  `instructions:u` and callgrind otherwise. With `metrics = ["instructions"]` and the
+  callgrind source, no sampling run is made at all.
+
 The `perf` calls are behind the `Collector` trait (`crates/blamegraph/src/collect.rs`), which
 is how the pipeline is tested without perf.
+
+## Call-stack quality
+
+`perf` unwinds stacks in one of three ways, chosen by `run.call_graph`:
+
+| Mode | How | Needs | Cost |
+|---|---|---|---|
+| `fp` (default) | follows saved frame pointers | code built with frame pointers | none |
+| `dwarf` | copies `run.dwarf_stack_bytes` of stack per sample and unwinds with `.eh_frame` | unwind tables; deeper stacks need a larger dump | large `perf.data`, slower `perf script` |
+| `lbr` | last-branch-record hardware | Intel CPUs with LBR, shallow stacks only | none |
+| `auto` | records with `fp`, checks the result, and switches to `dwarf` for the rest of the run if the stacks are poor | | one extra recording on the first run |
+
+Release builds usually omit frame pointers. `perf` then still produces stacks, just wrong
+ones, and every per-function number silently becomes meaningless. After collecting, `compare`
+and `gate` measure the CPU samples (`crates/blamegraph-core/src/stacks.rs`):
+
+* **depth 1**: a single frame;
+* **unknown leaf**: the innermost frame is `[unknown]`;
+* **truncated**: the outermost frame is not a program or thread entry point, or the stack
+  ends in `_start` but does not contain `main`, which is what a frame-pointer walk through
+  libc looks like when it skips the program's own frames.
+
+A sample with any of these counts as unusable. Above `quality.warn_bad_share` (default 20%)
+the verdict carries a warning with the exact fix; above `quality.max_bad_share` (50%) the
+stacks are *poor*, and with `quality.action = "inconclusive"` (default) a passing verdict
+becomes inconclusive, because a pass based on wrong stacks is not evidence. A confirmed
+regression is never hidden. `"warn"` only warns, `"off"` skips the check.
+
+Measured on the C test program `crates/blamegraph/tests/stackbed/stackbed.c`
+(`main -> run -> stage_a -> stage_b -> hot`, perf 6.1 on aarch64, 30 stored samples of
+each in `crates/blamegraph-core/tests/fixtures/stacks`):
+
+| Build | `fp` | `dwarf` |
+|---|---|---|
+| `-fno-omit-frame-pointer -g` | good (8 frames) | |
+| `-fno-omit-frame-pointer` (no debug info) | good | |
+| `-fomit-frame-pointer -g` | poor: `_start;__libc_start_main;stage_b;hot`, `run`, `stage_a` and `main` lost | good (8 frames) |
+| `-fomit-frame-pointer` (no debug info) | poor, same | good |
+
+Debug info does not matter for names (the symbol table is enough); it matters for
+inlined frames. `blamegraph doctor --binary PATH` reads the ELF file for the same
+problems before any run.
 
 ## Analysis
 
@@ -53,6 +104,28 @@ See [statistics.md](statistics.md).
 * `verdict.json`: everything, including every tested metric and the seed.
 * `diff.svg`: a differential flamegraph made with `inferno`. The group profiles are summed and
   normalised to equal totals; red frames have more samples in head, blue fewer.
+
+## Deterministic mode: callgrind
+
+Sampling cannot see small regressions on a noisy machine. A 4% increase in one function
+(16.0 to 16.64 million instructions in `testbed::hot_loop`, scenario `ir:4`) was run through
+the same gate both ways on the aarch64 Podman VM used for the end-to-end tests:
+
+| Method | Runs per side | Result |
+|---|---|---|
+| `cpu` sampling, `fp`, 999 Hz, about 0.8 s per run | 10 | 4% regression: 0 of 5 gates detected it. 3% regression: 0 of 5. Control (no change): 0 of 5 false positives. |
+| `instructions` with callgrind | 3 | 3%, 4% and 5% regressions detected every time, with the exact shift (`hot_loop` 16,000,016 to 16,480,016, 16,640,016 and 16,800,016). Control and a 1% change: pass. |
+
+Callgrind counted `hot_loop` as exactly 16,000,016 instructions in every one of the six
+runs of the control. A gate of 3 runs per side took about 2 seconds for a 16 ms program, so
+the slowdown is about 20x here (20 to 50x is typical). The statistics are described in
+[statistics.md](statistics.md#deterministic-metrics). The sampling numbers are one
+experiment of 5 gates per case on one VM, not a power curve; they show that the sampling
+mode does not reach 4% at 10 runs on this machine, not that it never can.
+
+Hardware counters could not be tested: the VM exposes only software events, so `perf`'s
+`instructions` source is covered by unit tests of its argument handling and result
+conversion but was not run against a real PMU.
 
 ## Crates
 

@@ -1,0 +1,1092 @@
+# callgrind format
+version: 1
+creator: callgrind-3.19.0
+pid: 8
+cmd:  ./t
+part: 1
+
+
+desc: I1 cache: 
+desc: D1 cache: 
+desc: LL cache: 
+
+desc: Timerange: Basic block 0 - 8197
+desc: Trigger: Program termination
+
+positions: line
+events: Ir
+summary: 32603
+
+
+ob=(1) /tmp/t
+fl=(3) /tmp/t.c
+fn=(164) middle
+4 6
+cfn=(166) leaf
+calls=1 -1 
+* 4012
+* 4
+cfn=(166)
+calls=1 -1 
+* 12012
+* 4
+
+fn=(166)
+3 18036
+
+fn=(160) main
+6 4
+cfn=(162) outer
+calls=1 -1 
+* 18063
+* 5
+
+fn=(162)
+5 5
+cfn=(164)
+calls=1 -1 
+* 16038
+* 4
+cfn=(166)
+calls=1 -2 
+* 2012
+* 4
+
+fl=(1) ???
+fn=(6) __tunable_get_val
+0 319
+cfn=(7) __tunable_get_val'2
+calls=14 0 
+0 154
+
+fn=(7)
+0 154
+
+fn=(56) getrandom
+0 18
+
+fn=(90) strsep
+0 13
+cfn=(92) strcspn
+calls=1 0 
+0 110
+0 13
+
+fn=(96) _dl_dst_count
+0 6
+cfn=(98) index
+calls=1 0 
+0 19
+0 5
+
+fn=(104) _int_free
+0 59
+cfn=(105) _int_free'2
+calls=1 0 
+0 13
+0 6
+
+fn=(105)
+0 13
+
+fn=(46) __libc_init_first
+0 15
+cfn=(48) _dl_non_dynamic_init
+calls=1 0 
+0 5455
+0 7
+cfn=(120) __init_misc
+calls=1 0 
+0 43
+
+fn=(52) malloc
+0 98
+cfn=(54) ptmalloc_init.part.0
+calls=1 0 
+0 955
+0 4
+cfn=(58) tcache_init.part.0
+calls=1 0 
+0 500
+0 31
+cfn=(62) _int_malloc
+calls=3 0 
+0 474
+0 5
+cfn=(53) malloc'2
+calls=1 0 
+0 1560
+0 8
+cfn=(34) __memcpy_generic
+calls=1 0 
+0 16
+0 12
+0 6
+cfn=(109) _dlfo_process_initial'2
+calls=1 0 
+0 214
+
+fn=(53)
+0 168
+cfn=(62)
+calls=4 0 
+0 627
+0 13
+cfn=(89) fillin_rpath.isra.0'2
+calls=1 0 
+0 141
+cfn=(34)
+calls=1 0 
+0 15
+0 21
+0 85
+cfn=(88) fillin_rpath.isra.0
+calls=1 0 
+0 925
+0 6
+cfn=(87) _dl_init_paths'2
+calls=1 0 
+0 1284
+
+fn=(54)
+0 20
+cfn=(56)
+calls=1 0 
+0 18
+0 6
+cfn=(6)
+calls=1 0 
+0 23
+0 532
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 23
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 23
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 15
+
+fn=(68) brk
+0 27
+
+fn=(98)
+0 19
+
+fn=(150) getauxval
+0 6
+
+fn=(200) __libc_cleanup_pop_restore
+0 32
+
+fn=(0) (below main)
+0 12
+cfn=(1) (below main)'2
+calls=1 0 
+0 32591
+
+fn=(1)
+0 2
+cfi=(3)
+cfn=(160)
+calls=1 6 
+0 18072
+0 7
+cfn=(154) _setjmp
+calls=1 0 
+0 32
+0 15
+cfn=(1)
+calls=1 0 
+0 18074
+0 1
+cfn=(168) exit
+calls=1 0 
+0 520
+0 52
+cfn=(2) _dl_aux_init
+calls=1 0 
+0 342
+0 4
+cfn=(4) __tunables_init
+calls=1 0 
+0 32193
+0 63
+cfn=(22) strlen
+calls=2 0 
+0 20
+cfn=(20) memset
+calls=1 0 
+0 20
+cfn=(18) memchr
+calls=2 0 
+0 18
+cfn=(16) memcpy
+calls=1 0 
+0 15
+cfn=(14) memmove
+calls=1 0 
+0 15
+0 51
+cfn=(24) __libc_setup_tls
+calls=1 0 
+0 24955
+
+fn=(12) _dl_relocate_static_pie
+0 1
+
+fn=(38) __libc_early_init
+0 11
+cfn=(40) __ctype_init
+calls=1 0 
+0 16
+0 5
+cfn=(42) getrlimit
+calls=1 0 
+0 9
+0 31
+cfn=(44) __pthread_tunables_init
+calls=1 0 
+0 77
+0 10
+
+fn=(66) sbrk
+0 13
+cfn=(65) sysmalloc'2
+calls=1 0 
+0 125
+0 10
+cfn=(68)
+calls=1 0 
+0 9
+0 3
+cfn=(67) sbrk'2
+calls=1 0 
+0 21
+
+fn=(67)
+0 20
+cfn=(68)
+calls=2 0 
+0 18
+0 12
+
+fn=(18)
+0 18
+
+fn=(20)
+0 20
+
+fn=(40)
+0 16
+
+fn=(108) _dlfo_process_initial
+0 10
+cfn=(110) _dlfo_process_initial_noncontiguous_map
+calls=1 0 
+0 140
+0 4
+cfn=(52)
+calls=1 0 
+0 420
+
+fn=(109)
+0 28
+cfn=(110)
+calls=1 0 
+0 158
+0 6
+cfn=(114) _dlfo_sort_mappings.part.0
+calls=1 0 
+0 33
+0 7
+
+fn=(2)
+0 342
+
+fn=(16)
+0 15
+
+fn=(198) __libc_cleanup_push_defer
+0 38
+
+fn=(14)
+0 15
+
+fn=(24)
+0 15
+cfn=(38)
+calls=1 0 
+0 159
+0 5
+cfn=(46)
+calls=1 0 
+0 5520
+0 5
+cfn=(124) __cxa_atexit
+calls=1 0 
+0 18902
+0 11
+cfn=(26) __tls_pre_init_tp
+calls=1 0 
+0 8
+0 47
+cfn=(28) _dl_tls_static_surplus_init
+calls=1 0 
+0 86
+0 13
+cfn=(30) _dl_early_allocate
+calls=1 0 
+0 20
+0 17
+cfn=(36) __tls_init_tp
+calls=1 0 
+0 125
+cfn=(34)
+calls=1 0 
+0 14
+0 8
+
+fn=(25) __libc_setup_tls'2
+0 32
+
+fn=(48)
+0 8
+cfn=(50) _dl_get_origin
+calls=1 0 
+0 5417
+0 23
+cfn=(118) mprotect
+calls=1 0 
+0 6
+0 1
+
+fn=(49) _dl_non_dynamic_init'2
+0 8
+cfn=(78) getenv
+calls=1 0 
+0 3655
+0 15
+cfn=(49)
+calls=1 0 
+0 660
+0 63
+cfn=(106) _dl_find_object_init
+calls=1 0 
+0 597
+
+fn=(58)
+0 4
+fi=(2) ???
+cfn=(76) __memset_generic
+calls=1 0 
+0 68
+0 13
+cfn=(60) __aarch64_cas4_acq
+calls=1 0 
+0 21
+0 4
+cfn=(62)
+calls=1 0 
+0 390
+
+fn=(92)
+0 110
+
+fn=(120)
+0 10
+cfn=(122) rindex
+calls=1 0 
+0 23
+0 10
+
+fn=(172) call_fini
+0 14
+cfn=(174) 0x0000000000400650
+calls=1 0 
+0 60
+0 5
+
+fn=(84) strncmp
+0 204
+cfn=(79) getenv'2
+calls=6 0 
+0 535
+
+fn=(85) strncmp'2
+0 127
+
+fn=(94) expand_dynamic_string_token
+0 8
+cfn=(96)
+calls=1 0 
+0 30
+0 6
+cfn=(100) strdup
+calls=1 0 
+0 258
+
+fn=(112) _dl_find_object_from_map
+0 38
+cfn=(113) _dl_find_object_from_map'2
+calls=2 0 
+0 78
+
+fn=(113)
+0 78
+
+fn=(124)
+0 3
+cfn=(126) __internal_atexit
+calls=1 0 
+0 18899
+
+fn=(178) 0x00000000004005e0
+0 7
+
+fn=(34)
+0 75
+
+fn=(44)
+0 15
+cfn=(6)
+calls=1 0 
+0 23
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 10
+
+fn=(76)
+0 68
+
+fn=(86) _dl_init_paths
+0 5
+cfn=(79)
+calls=1 0 
+0 1512
+0 10
+cfn=(52)
+calls=1 0 
+0 1765
+
+fn=(87)
+0 5
+cfn=(53)
+calls=1 0 
+0 1135
+cfn=(34)
+calls=1 0 
+0 15
+cfn=(82) __strlen_asimd
+calls=1 0 
+0 21
+0 108
+
+fn=(114)
+0 33
+
+fn=(148) init_have_lse_atomics
+0 4
+cfn=(150)
+calls=1 0 
+0 6
+0 5
+
+fn=(186) __deregister_frame_info
+0 1
+cfn=(188) __deregister_frame_info_bases
+calls=1 0 
+0 34
+
+fn=(4)
+0 4
+cfn=(6)
+calls=1 0 
+0 23
+0 21
+cfn=(6)
+calls=1 0 
+0 23
+0 12
+cfn=(8) __tunable_set_val
+calls=1 0 
+0 34
+0 15
+cfn=(12)
+calls=1 0 
+0 1
+0 7
+cfn=(1)
+calls=1 0 
+0 25157
+0 131
+cfn=(5) __tunables_init'2
+calls=1 0 
+0 6765
+
+fn=(5)
+0 1158
+cfn=(5)
+calls=15 0 
+0 50990
+0 198
+cfn=(5)
+calls=16 0 
+0 57557
+0 5409
+cfn=(5)
+calls=16 0 
+0 52155
+
+fn=(36)
+0 39
+cfn=(6)
+calls=1 0 
+0 23
+0 31
+cfn=(25)
+calls=1 0 
+0 32
+
+fn=(50)
+0 16
+cfn=(49)
+calls=1 0 
+0 3663
+0 40
+cfn=(52)
+calls=1 0 
+0 1698
+
+fn=(62)
+0 260
+cfn=(63) _int_malloc'2
+calls=6 0 
+0 624
+0 10
+cfn=(63)
+calls=2 0 
+0 438
+0 5
+cfn=(72) __aarch64_swp4_rel
+calls=1 0 
+0 9
+0 145
+
+fn=(63)
+0 220
+cfn=(63)
+calls=8 0 
+0 1006
+0 152
+cfn=(63)
+calls=8 0 
+0 722
+0 16
+cfn=(63)
+calls=8 0 
+0 706
+0 350
+cfn=(70) alloc_perturb
+calls=7 0 
+0 28
+0 1
+cfn=(70)
+calls=1 0 
+0 4
+0 40
+cfn=(63)
+calls=8 0 
+0 32
+0 3
+cfn=(64) sysmalloc
+calls=1 0 
+0 262
+
+fn=(156) __sigsetjmp
+0 19
+cfn=(158) __sigjmp_save
+calls=1 0 
+0 10
+
+fn=(188)
+0 22
+cfn=(189) __deregister_frame_info_bases'2
+calls=1 0 
+0 12
+
+fn=(189)
+0 12
+
+fn=(194) _IO_cleanup
+0 23
+cfn=(196) _IO_flush_all_lockp
+calls=1 0 
+0 152
+0 6
+cfn=(198)
+calls=1 0 
+0 19
+0 9
+cfn=(60)
+calls=1 0 
+0 6
+0 15
+cfn=(195) _IO_cleanup'2
+calls=1 0 
+0 88
+
+fn=(195)
+0 46
+cfn=(200)
+calls=1 0 
+0 16
+0 18
+cfn=(72)
+calls=1 0 
+0 6
+0 2
+
+fn=(10) do_tunable_update_val
+0 14
+cfn=(11) do_tunable_update_val'2
+calls=1 0 
+0 14
+
+fn=(11)
+0 14
+
+fn=(28)
+0 10
+cfn=(6)
+calls=1 0 
+0 24
+0 5
+cfn=(6)
+calls=1 0 
+0 24
+0 23
+
+fn=(60)
+0 56
+
+fn=(64)
+0 63
+cfn=(66)
+calls=1 0 
+0 181
+0 4
+cfn=(63)
+calls=1 0 
+0 14
+
+fn=(65)
+0 68
+cfn=(67)
+calls=1 0 
+0 29
+0 15
+cfn=(65)
+calls=1 0 
+0 42
+0 10
+cfn=(65)
+calls=1 0 
+0 120
+0 3
+cfn=(65)
+calls=1 0 
+0 102
+
+fn=(110)
+0 14
+cfn=(112)
+calls=2 0 
+0 116
+0 20
+cfn=(111) _dlfo_process_initial_noncontiguous_map'2
+calls=2 0 
+0 110
+0 6
+cfn=(109)
+calls=2 0 
+0 18
+0 14
+
+fn=(111)
+0 110
+
+fn=(118)
+0 6
+
+fn=(126)
+0 14
+cob=(2) ???
+cfi=(2)
+cfn=(130) 0x0000000000400280
+calls=1 0 
+0 10
+0 15
+cfn=(136) 0x00000000004006a0
+calls=1 0 
+0 55
+0 6
+cfn=(148)
+calls=1 0 
+0 15
+0 7
+cfn=(152) _dl_debug_initialize
+calls=1 0 
+0 32
+0 4
+cfn=(1)
+calls=1 0 
+0 18649
+0 17
+cfn=(60)
+calls=1 0 
+0 11
+0 3
+cfn=(128) __new_exitfn
+calls=1 0 
+0 61
+
+fn=(154)
+0 3
+cfn=(156)
+calls=1 0 
+0 29
+
+fn=(174)
+0 7
+cfn=(178)
+calls=1 0 
+0 7
+0 6
+cfn=(186)
+calls=1 0 
+0 35
+0 5
+
+fn=(196)
+0 22
+cfn=(198)
+calls=1 0 
+0 19
+0 9
+cfn=(60)
+calls=1 0 
+0 6
+0 54
+cfn=(200)
+calls=1 0 
+0 16
+0 18
+cfn=(72)
+calls=1 0 
+0 6
+0 2
+
+fn=(8)
+0 6
+cfn=(10)
+calls=1 0 
+0 28
+
+fn=(88)
+0 21
+cfn=(90)
+calls=1 0 
+0 127
+0 7
+cfn=(94)
+calls=1 0 
+0 302
+0 3
+cfn=(89)
+calls=1 0 
+0 416
+cfn=(82)
+calls=1 0 
+0 21
+0 17
+0 11
+
+fn=(89)
+0 4
+cfn=(89)
+calls=1 0 
+0 412
+0 22
+cfn=(102) free
+calls=1 0 
+0 131
+0 8
+cfn=(53)
+calls=1 0 
+0 384
+0 8
+cfn=(89)
+calls=1 0 
+0 133
+
+fn=(122)
+0 23
+
+fn=(128)
+0 23
+cfn=(129) __new_exitfn'2
+calls=1 0 
+0 9
+0 12
+cfn=(72)
+calls=1 0 
+0 9
+0 8
+
+fn=(129)
+0 9
+
+fn=(168)
+0 7
+cfn=(170) __run_exit_handlers
+calls=1 0 
+0 513
+
+fn=(30)
+0 20
+
+fn=(106)
+0 23
+cfn=(108)
+calls=1 0 
+0 574
+
+fn=(136)
+0 20
+cfn=(140) __register_frame_info
+calls=1 0 
+0 35
+
+fn=(158)
+0 10
+
+fn=(72)
+0 42
+
+fn=(78)
+0 8
+cfn=(79)
+calls=1 0 
+0 3460
+0 16
+cfn=(84)
+calls=1 0 
+0 125
+cfn=(82)
+calls=1 0 
+0 21
+0 25
+
+fn=(79)
+0 4
+cfn=(86)
+calls=1 0 
+0 3292
+0 7
+cfn=(79)
+calls=1 0 
+0 1318
+0 7
+cfn=(79)
+calls=1 0 
+0 1124
+0 7
+cfn=(79)
+calls=1 0 
+0 930
+0 17
+cfn=(49)
+calls=1 0 
+0 675
+cfn=(82)
+calls=1 0 
+0 23
+0 6
+0 84
+cfn=(84)
+calls=5 0 
+0 614
+cfn=(82)
+calls=5 0 
+0 115
+0 125
+0 355
+cfn=(85)
+calls=5 0 
+0 127
+0 19
+cfn=(79)
+calls=1 0 
+0 4
+0 30
+
+fn=(82)
+0 222
+
+fn=(132) call_weak_fn
+0 4
+
+fn=(170)
+0 22
+cfn=(60)
+calls=1 0 
+0 6
+0 27
+cfn=(72)
+calls=1 0 
+0 6
+0 5
+cfn=(172)
+calls=1 0 
+0 79
+0 1
+cfn=(171) __run_exit_handlers'2
+calls=1 0 
+0 367
+
+fn=(171)
+0 7
+cfn=(60)
+calls=1 0 
+0 6
+0 11
+cfn=(72)
+calls=1 0 
+0 6
+0 15
+cfn=(194)
+calls=1 0 
+0 318
+0 4
+
+fn=(26)
+0 8
+
+fn=(100)
+0 4
+fi=(2)
+cfn=(34)
+calls=1 0 
+0 15
+0 5
+cfn=(53)
+calls=1 0 
+0 206
+cfn=(82)
+calls=1 0 
+0 21
+0 7
+
+fn=(140)
+0 31
+cfn=(141) __register_frame_info'2
+calls=1 0 
+0 4
+
+fn=(141)
+0 4
+
+fn=(42)
+0 9
+
+fn=(70)
+0 32
+
+fn=(102)
+0 28
+cfn=(103) free'2
+calls=1 0 
+0 81
+0 3
+cfn=(90)
+calls=1 0 
+0 9
+0 10
+
+fn=(103)
+0 3
+cfn=(104)
+calls=1 0 
+0 78
+
+fn=(22)
+0 20
+
+fn=(152)
+0 7
+cfn=(153) _dl_debug_initialize'2
+calls=1 0 
+0 25
+
+fn=(153)
+0 14
+cfn=(153)
+calls=1 0 
+0 19
+0 11
+
+ob=(2)
+fl=(2)
+fn=(130)
+0 4
+cob=(1)
+cfi=(1)
+cfn=(132)
+calls=1 0 
+0 4
+0 2
+
+totals: 32603

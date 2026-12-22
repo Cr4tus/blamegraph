@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use blamegraph_core::config::Config;
 
-use crate::cli::{AnalysisArgs, Command, CompareArgs, GateArgs, ReportArgs, RunArgs};
+use crate::cli::{AnalysisArgs, Command, CompareArgs, DoctorArgs, GateArgs, ReportArgs, RunArgs};
 use crate::collect::{Collector, split_command};
 use crate::error::{CliError, EXIT_PASS, io_error, status_exit};
 use crate::output::{use_color, verdict_text};
@@ -65,7 +65,21 @@ pub fn dispatch(command: Command, json: bool, collector: &dyn Collector) -> Resu
         Command::Compare(a) => compare(&a, json),
         Command::Report(a) => report(&a, json),
         Command::Gate(a) => gate(&a, json, collector),
+        Command::Doctor(a) => Ok(doctor(&a, json)),
     }
+}
+
+fn doctor(a: &DoctorArgs, json: bool) -> i32 {
+    let checks = crate::doctor::run(a.binary.as_deref());
+    if json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&checks).unwrap_or_default()
+        );
+    } else {
+        print!("{}", crate::doctor::render(&checks));
+    }
+    crate::doctor::exit_code(&checks)
 }
 
 /// The stored baseline to compare against: `--baseline`, or `baseline.path` from the config

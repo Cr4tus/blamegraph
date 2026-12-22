@@ -37,6 +37,17 @@ pub enum Command {
     Report(ReportArgs),
     /// run + compare + report; the exit code tells CI what to do.
     Gate(GateArgs),
+    /// Check that perf, its events and a binary can produce usable profiles, and say how to fix
+    /// what cannot.
+    Doctor(DoctorArgs),
+}
+
+/// Options for `doctor`.
+#[derive(Debug, Args)]
+pub struct DoctorArgs {
+    /// Program to inspect for symbols, debug info and frame pointers.
+    #[arg(long, value_name = "PATH")]
+    pub binary: Option<PathBuf>,
 }
 
 /// Options shared by `run` and `gate`.
