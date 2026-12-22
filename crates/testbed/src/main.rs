@@ -12,6 +12,10 @@
 //! * `control`: identical in base and head.
 //! * `noisy`: identical in base and head, with run-to-run variation of 50 to 150 percent.
 //!
+//! Two environment variables tune the `cpu` and `control` scenarios for calibration runs:
+//! `TESTBED_SCALE` multiplies the workload (default 1) and `TESTBED_HEAD_FACTOR` replaces the
+//! 1.6 slowdown of `hot_loop` in head (for example 1.05 for a 5 percent regression).
+//!
 //! When `BLAMEGRAPH_LATENCY_FILE` is set the `latency` scenario writes one latency in
 //! milliseconds per line to it.
 
@@ -22,6 +26,15 @@ use std::time::Instant;
 unsafe extern "C" {
     fn malloc(size: usize) -> *mut std::ffi::c_void;
     fn free(p: *mut std::ffi::c_void);
+}
+
+/// A positive finite number from the environment, or `default` when unset or invalid.
+fn env_factor(name: &str, default: f64) -> f64 {
+    std::env::var(name)
+        .ok()
+        .and_then(|v| v.parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(default)
 }
 
 fn spin(mut x: u64, iters: u64) -> u64 {
@@ -35,8 +48,8 @@ fn spin(mut x: u64, iters: u64) -> u64 {
 }
 
 #[inline(never)]
-fn parse(scale: u64) -> u64 {
-    spin(1, 40_000_000 * scale / 10)
+fn parse(scale: f64) -> u64 {
+    spin(1, (40_000_000.0 * scale) as u64)
 }
 
 #[inline(never)]
@@ -45,15 +58,21 @@ fn hot_loop(iters: u64) -> u64 {
 }
 
 #[inline(never)]
-fn io_sim(scale: u64) -> u64 {
-    spin(3, 20_000_000 * scale / 10)
+fn io_sim(scale: f64) -> u64 {
+    spin(3, (20_000_000.0 * scale) as u64)
 }
 
 fn cpu(head: bool, factor: f64) {
-    black_box(parse(10));
-    let iters = (150_000_000.0 * factor * if head { 1.6 } else { 1.0 }) as u64;
+    let scale = env_factor("TESTBED_SCALE", 1.0);
+    let slowdown = if head {
+        env_factor("TESTBED_HEAD_FACTOR", 1.6)
+    } else {
+        1.0
+    };
+    black_box(parse(scale));
+    let iters = (150_000_000.0 * factor * scale * slowdown) as u64;
     black_box(hot_loop(iters));
-    black_box(io_sim(10));
+    black_box(io_sim(scale));
 }
 
 /// Exported so the allocation shim can resolve its name (see build.rs).

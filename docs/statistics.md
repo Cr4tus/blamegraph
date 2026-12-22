@@ -170,8 +170,9 @@ they use the normal pipeline above.
 
 ## Limits
 
-* The false-positive and power figures apply to the simulated noise model, not to your
-  machine. Measure your own A/A noise (run `gate` with the same command as base and head).
+* The simulated false-positive and power figures apply to the simulated noise model, not to
+  your machine. Real measurements on GitHub-hosted runners are in
+  [calibration.md](calibration.md); they cover a CPU-bound testbed only. Measure your own A/A noise (run `gate` with the same command as base and head).
 * Mann-Whitney assumes the runs are independent. Interleaving reduces drift but cannot
   remove shared-runner noise that lasts longer than a run.
 * Sampling profilers have sampling error. A function with few samples per run has a noisy

@@ -1,0 +1,2831 @@
+{
+  "runners": [
+    {
+      "runner": "ubuntu-22.04",
+      "probes": [
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51121893329-1-ubuntu-22.04",
+          "ts": 1797960182,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51126623683-1-ubuntu-22.04-1",
+          "ts": 1797961471,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51126623683-1-ubuntu-22.04-2",
+          "ts": 1797961468,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51132895853-1-ubuntu-22.04-1",
+          "ts": 1797963201,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51132895853-1-ubuntu-22.04-2",
+          "ts": 1797963204,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        }
+      ],
+      "false_positive": {
+        "n": 98,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.03694198703519286
+      },
+      "inconclusive": {
+        "n": 98,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.03694198703519286
+      },
+      "sensitive_false_positive": {
+        "n": 18,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.1853019681378522
+      },
+      "by_family": {
+        "alloc_bytes": {
+          "n": 17,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.1950643229690932
+        },
+        "alloc_count": {
+          "n": 17,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.1950643229690932
+        },
+        "cpu": {
+          "n": 79,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.04562125275861112
+        },
+        "latency": {
+          "n": 16,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.2059072142078227
+        },
+        "lock": {
+          "n": 3,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.7075982261787133
+        },
+        "wall": {
+          "n": 98,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.03694198703519286
+        }
+      },
+      "cells": [
+        {
+          "scenario": "alloc",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 17,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1950643229690932
+          },
+          "inconclusive": {
+            "n": 17,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1950643229690932
+          },
+          "cv": {
+            "n": 17,
+            "median": 0.002455621361185672,
+            "p90": 0.004278849454672272,
+            "max": 0.02995040543217809
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 0.25,
+          "false_positive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "inconclusive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "cv": {
+            "n": 21,
+            "median": 0.002416032875641753,
+            "p90": 0.007119544675978539,
+            "max": 0.008118913724667219
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "inconclusive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "cv": {
+            "n": 21,
+            "median": 0.0016923617713178994,
+            "p90": 0.0036868063182303647,
+            "max": 0.0059598084825377325
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 4.0,
+          "false_positive": {
+            "n": 20,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1684334709830853
+          },
+          "inconclusive": {
+            "n": 20,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1684334709830853
+          },
+          "cv": {
+            "n": 20,
+            "median": 0.0009783406670236597,
+            "p90": 0.003017411818256635,
+            "max": 0.017346767671996565
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "latency",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 16,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2059072142078227
+          },
+          "inconclusive": {
+            "n": 16,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2059072142078227
+          },
+          "cv": {
+            "n": 16,
+            "median": 0.002087226292807753,
+            "p90": 0.009196573480715484,
+            "max": 0.04117702389797221
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "lock",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 3,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.7075982261787133
+          },
+          "inconclusive": {
+            "n": 3,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.7075982261787133
+          },
+          "cv": {
+            "n": 3,
+            "median": 0.0072710279444543596,
+            "p90": 0.06374955424789504,
+            "max": 0.07786918582375521
+          },
+          "errors": 0
+        }
+      ],
+      "power": [
+        {
+          "config": "default",
+          "effect": 0.02,
+          "detected": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.05,
+          "detected": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.1,
+          "detected": {
+            "n": 14,
+            "k": 6,
+            "rate": 0.42857142857142855,
+            "lo": 0.17661108998211922,
+            "hi": 0.7113905999616925
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.2,
+          "detected": {
+            "n": 12,
+            "k": 12,
+            "rate": 1.0,
+            "lo": 0.7353515306029519,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 12,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2646484693970511
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.02,
+          "detected": {
+            "n": 11,
+            "k": 9,
+            "rate": 0.8181818181818182,
+            "lo": 0.48224414763982903,
+            "hi": 0.9771688017000404
+          },
+          "inconclusive": {
+            "n": 11,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.28491415291815436
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.05,
+          "detected": {
+            "n": 10,
+            "k": 10,
+            "rate": 1.0,
+            "lo": 0.6915028921812452,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 10,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3084971078187607
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.1,
+          "detected": {
+            "n": 10,
+            "k": 10,
+            "rate": 1.0,
+            "lo": 0.6915028921812452,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 10,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3084971078187607
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.2,
+          "detected": {
+            "n": 10,
+            "k": 10,
+            "rate": 1.0,
+            "lo": 0.6915028921812452,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 10,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3084971078187607
+          }
+        }
+      ],
+      "hours": [
+        {
+          "hour": 17,
+          "false_positive": {
+            "n": 72,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.049944083705854625
+          },
+          "median_cv": 0.002363337593368644
+        },
+        {
+          "hour": 18,
+          "false_positive": {
+            "n": 26,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.13227460449775413
+          },
+          "median_cv": 0.0009937093942363007
+        }
+      ],
+      "job_spread": {
+        "jobs": 5,
+        "min_median_cv": 0.0009119102293940202,
+        "max_median_cv": 0.00298795403855949,
+        "jobs_with_false_positive": 0
+      },
+      "errors": 0
+    },
+    {
+      "runner": "ubuntu-24.04-arm",
+      "probes": [
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51121893329-1-ubuntu-24.04-arm",
+          "ts": 1797960188,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51126623683-1-ubuntu-24.04-arm-1",
+          "ts": 1797961461,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd84",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51126623683-1-ubuntu-24.04-arm-2",
+          "ts": 1797961472,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51132895853-1-ubuntu-24.04-arm-1",
+          "ts": 1797963202,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51132895853-1-ubuntu-24.04-arm-2",
+          "ts": 1797963201,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        }
+      ],
+      "false_positive": {
+        "n": 111,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.032686994023947646
+      },
+      "inconclusive": {
+        "n": 111,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.032686994023947646
+      },
+      "sensitive_false_positive": {
+        "n": 22,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.15437251281557457
+      },
+      "by_family": {
+        "alloc_bytes": {
+          "n": 21,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.16109761521907956
+        },
+        "alloc_count": {
+          "n": 21,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.16109761521907956
+        },
+        "cpu": {
+          "n": 90,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.04015891961577461
+        },
+        "latency": {
+          "n": 18,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.1853019681378522
+        },
+        "lock": {
+          "n": 3,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.7075982261787133
+        },
+        "wall": {
+          "n": 111,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.032686994023947646
+        }
+      },
+      "cells": [
+        {
+          "scenario": "alloc",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "inconclusive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "cv": {
+            "n": 21,
+            "median": 0.0020674544045576984,
+            "p90": 0.002484034198893938,
+            "max": 0.0028682446415360377
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 0.25,
+          "false_positive": {
+            "n": 23,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.14818512891522434
+          },
+          "inconclusive": {
+            "n": 23,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.14818512891522434
+          },
+          "cv": {
+            "n": 23,
+            "median": 0.0005112648697709939,
+            "p90": 0.08615877599218949,
+            "max": 0.1172162838422771
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 23,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.14818512891522434
+          },
+          "inconclusive": {
+            "n": 23,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.14818512891522434
+          },
+          "cv": {
+            "n": 23,
+            "median": 0.0005276465402506451,
+            "p90": 0.0008399208798994235,
+            "max": 0.001977000525435443
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 4.0,
+          "false_positive": {
+            "n": 23,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.14818512891522434
+          },
+          "inconclusive": {
+            "n": 23,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.14818512891522434
+          },
+          "cv": {
+            "n": 23,
+            "median": 0.0010411356531549452,
+            "p90": 0.0014007166693718299,
+            "max": 0.0016166841465510128
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "latency",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 18,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1853019681378522
+          },
+          "inconclusive": {
+            "n": 18,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1853019681378522
+          },
+          "cv": {
+            "n": 18,
+            "median": 0.0008958024917140686,
+            "p90": 0.001377132261902425,
+            "max": 0.0017144322066137555
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "lock",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 3,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.7075982261787133
+          },
+          "inconclusive": {
+            "n": 3,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.7075982261787133
+          },
+          "cv": {
+            "n": 3,
+            "median": 0.00047022858778326265,
+            "p90": 0.0012335061031094005,
+            "max": 0.0014243254819409348
+          },
+          "errors": 0
+        }
+      ],
+      "power": [
+        {
+          "config": "default",
+          "effect": 0.02,
+          "detected": {
+            "n": 15,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.21801936091053403
+          },
+          "inconclusive": {
+            "n": 15,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.21801936091053403
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.05,
+          "detected": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.1,
+          "detected": {
+            "n": 14,
+            "k": 10,
+            "rate": 0.7142857142857143,
+            "lo": 0.41896474281634044,
+            "hi": 0.9161106816928724
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.2,
+          "detected": {
+            "n": 14,
+            "k": 14,
+            "rate": 1.0,
+            "lo": 0.7683642383498839,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.02,
+          "detected": {
+            "n": 13,
+            "k": 10,
+            "rate": 0.7692307692307693,
+            "lo": 0.4618684607659619,
+            "hi": 0.9496189265088484
+          },
+          "inconclusive": {
+            "n": 13,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2470526380004709
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.05,
+          "detected": {
+            "n": 13,
+            "k": 13,
+            "rate": 1.0,
+            "lo": 0.7529473619995293,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 13,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2470526380004709
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.1,
+          "detected": {
+            "n": 13,
+            "k": 13,
+            "rate": 1.0,
+            "lo": 0.7529473619995293,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 13,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2470526380004709
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.2,
+          "detected": {
+            "n": 13,
+            "k": 13,
+            "rate": 1.0,
+            "lo": 0.7529473619995293,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 13,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2470526380004709
+          }
+        }
+      ],
+      "hours": [
+        {
+          "hour": 17,
+          "false_positive": {
+            "n": 75,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.047995064055142256
+          },
+          "median_cv": 0.0008478833353953304
+        },
+        {
+          "hour": 18,
+          "false_positive": {
+            "n": 36,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0973937559144919
+          },
+          "median_cv": 0.0008791794230632327
+        }
+      ],
+      "job_spread": {
+        "jobs": 5,
+        "min_median_cv": 0.0007032972963170155,
+        "max_median_cv": 0.0010605712570029616,
+        "jobs_with_false_positive": 0
+      },
+      "errors": 0
+    },
+    {
+      "runner": "ubuntu-latest",
+      "probes": [
+        {
+          "runner": "ubuntu-latest",
+          "job": "51121893329-1-ubuntu-latest",
+          "ts": 1797960187,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51126623683-1-ubuntu-latest-1",
+          "ts": 1797961459,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51126623683-1-ubuntu-latest-2",
+          "ts": 1797961468,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51132895853-1-ubuntu-latest-1",
+          "ts": 1797963193,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "Intel(R) Xeon(R) 6973P-C",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51132895853-1-ubuntu-latest-2",
+          "ts": 1797963194,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        }
+      ],
+      "false_positive": {
+        "n": 101,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.035864620390003765
+      },
+      "inconclusive": {
+        "n": 101,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.035864620390003765
+      },
+      "sensitive_false_positive": {
+        "n": 18,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.1853019681378522
+      },
+      "by_family": {
+        "alloc_bytes": {
+          "n": 19,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.17646691180696533
+        },
+        "alloc_count": {
+          "n": 19,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.17646691180696533
+        },
+        "cpu": {
+          "n": 80,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.04506403506769224
+        },
+        "latency": {
+          "n": 18,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.1853019681378522
+        },
+        "lock": {
+          "n": 3,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.7075982261787133
+        },
+        "wall": {
+          "n": 101,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.035864620390003765
+        }
+      },
+      "cells": [
+        {
+          "scenario": "alloc",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 19,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.17646691180696533
+          },
+          "inconclusive": {
+            "n": 19,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.17646691180696533
+          },
+          "cv": {
+            "n": 19,
+            "median": 0.004287134255457402,
+            "p90": 0.007886885419080315,
+            "max": 0.010862640400820219
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 0.25,
+          "false_positive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "inconclusive": {
+            "n": 21,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.16109761521907956
+          },
+          "cv": {
+            "n": 21,
+            "median": 0.004963270591016356,
+            "p90": 0.08529266107838963,
+            "max": 0.09548948492158288
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 20,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1684334709830853
+          },
+          "inconclusive": {
+            "n": 20,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1684334709830853
+          },
+          "cv": {
+            "n": 20,
+            "median": 0.0041070464014868035,
+            "p90": 0.0075475631045621916,
+            "max": 0.02675805611685943
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 4.0,
+          "false_positive": {
+            "n": 20,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1684334709830853
+          },
+          "inconclusive": {
+            "n": 20,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1684334709830853
+          },
+          "cv": {
+            "n": 20,
+            "median": 0.0024016138068966523,
+            "p90": 0.0038292698518796455,
+            "max": 0.004268907192797357
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "latency",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 18,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1853019681378522
+          },
+          "inconclusive": {
+            "n": 18,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.1853019681378522
+          },
+          "cv": {
+            "n": 18,
+            "median": 0.004925232112444393,
+            "p90": 0.007854527814155793,
+            "max": 0.009856976111981542
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "lock",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 3,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.7075982261787133
+          },
+          "inconclusive": {
+            "n": 3,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.7075982261787133
+          },
+          "cv": {
+            "n": 3,
+            "median": 0.003031458806609017,
+            "p90": 0.005803516945427141,
+            "max": 0.006496531480131672
+          },
+          "errors": 0
+        }
+      ],
+      "power": [
+        {
+          "config": "default",
+          "effect": 0.02,
+          "detected": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.05,
+          "detected": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.1,
+          "detected": {
+            "n": 14,
+            "k": 6,
+            "rate": 0.42857142857142855,
+            "lo": 0.17661108998211922,
+            "hi": 0.7113905999616925
+          },
+          "inconclusive": {
+            "n": 14,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2316357616501164
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.2,
+          "detected": {
+            "n": 13,
+            "k": 13,
+            "rate": 1.0,
+            "lo": 0.7529473619995293,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 13,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2470526380004709
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.02,
+          "detected": {
+            "n": 12,
+            "k": 6,
+            "rate": 0.5,
+            "lo": 0.21094463823929915,
+            "hi": 0.7890553617607035
+          },
+          "inconclusive": {
+            "n": 12,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.2646484693970511
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.05,
+          "detected": {
+            "n": 10,
+            "k": 10,
+            "rate": 1.0,
+            "lo": 0.6915028921812452,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 10,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3084971078187607
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.1,
+          "detected": {
+            "n": 9,
+            "k": 9,
+            "rate": 1.0,
+            "lo": 0.6637328831200611,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 9,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3362671168799428
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.2,
+          "detected": {
+            "n": 9,
+            "k": 9,
+            "rate": 1.0,
+            "lo": 0.6637328831200611,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 9,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3362671168799428
+          }
+        }
+      ],
+      "hours": [
+        {
+          "hour": 17,
+          "false_positive": {
+            "n": 71,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05062940795440368
+          },
+          "median_cv": 0.004560352152809397
+        },
+        {
+          "hour": 18,
+          "false_positive": {
+            "n": 30,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.11570330822202773
+          },
+          "median_cv": 0.002321473343684282
+        }
+      ],
+      "job_spread": {
+        "jobs": 5,
+        "min_median_cv": 0.001614459092491535,
+        "max_median_cv": 0.005251039485951639,
+        "jobs_with_false_positive": 0
+      },
+      "errors": 0
+    },
+    {
+      "runner": "all runners (pooled)",
+      "probes": [
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51121893329-1-ubuntu-22.04",
+          "ts": 1797960182,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51121893329-1-ubuntu-24.04-arm",
+          "ts": 1797960188,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51121893329-1-ubuntu-latest",
+          "ts": 1797960187,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51126623683-1-ubuntu-22.04-1",
+          "ts": 1797961471,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51126623683-1-ubuntu-22.04-2",
+          "ts": 1797961468,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51126623683-1-ubuntu-24.04-arm-1",
+          "ts": 1797961461,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd84",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51126623683-1-ubuntu-24.04-arm-2",
+          "ts": 1797961472,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51126623683-1-ubuntu-latest-1",
+          "ts": 1797961459,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51126623683-1-ubuntu-latest-2",
+          "ts": 1797961468,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51132895853-1-ubuntu-22.04-1",
+          "ts": 1797963201,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-22.04",
+          "job": "51132895853-1-ubuntu-22.04-2",
+          "ts": 1797963204,
+          "image_os": "ubuntu22",
+          "image_version": "20261213.390.1",
+          "kernel": "6.8.0-1077-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 6.8.12",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "not supported"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51132895853-1-ubuntu-24.04-arm-1",
+          "ts": 1797963202,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-24.04-arm",
+          "job": "51132895853-1-ubuntu-24.04-arm-2",
+          "ts": 1797963201,
+          "image_os": "ubuntu24-arm64",
+          "image_version": "20261213.212.1",
+          "kernel": "7.0.0-1020-azure",
+          "arch": "aarch64",
+          "cpu_model": "0xd49",
+          "cpus": 4,
+          "hypervisor": false,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "instructions",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51132895853-1-ubuntu-latest-1",
+          "ts": 1797963193,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "Intel(R) Xeon(R) 6973P-C",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        },
+        {
+          "runner": "ubuntu-latest",
+          "job": "51132895853-1-ubuntu-latest-2",
+          "ts": 1797963194,
+          "image_os": "ubuntu26",
+          "image_version": "20261214.36.1",
+          "kernel": "7.0.0-1024-azure",
+          "arch": "x86_64",
+          "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "cpus": 4,
+          "hypervisor": true,
+          "perf_event_paranoid": "-1",
+          "perf_version": "perf version 7.0.14",
+          "events": [
+            {
+              "event": "cpu-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "task-clock",
+              "ok": true,
+              "note": ""
+            },
+            {
+              "event": "cycles",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "instructions",
+              "ok": false,
+              "note": "Error:"
+            },
+            {
+              "event": "syscalls:sys_enter_futex",
+              "ok": false,
+              "note": "event syntax error: 'syscalls:sys_enter_futex'"
+            }
+          ]
+        }
+      ],
+      "false_positive": {
+        "n": 310,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.011829090768470774
+      },
+      "inconclusive": {
+        "n": 310,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.011829090768470774
+      },
+      "sensitive_false_positive": {
+        "n": 58,
+        "k": 0,
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.061621008903919805
+      },
+      "by_family": {
+        "alloc_bytes": {
+          "n": 57,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.06266748091448487
+        },
+        "alloc_count": {
+          "n": 57,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.06266748091448487
+        },
+        "cpu": {
+          "n": 249,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.01470557803397926
+        },
+        "latency": {
+          "n": 52,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.0684822087033195
+        },
+        "lock": {
+          "n": 9,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.3362671168799428
+        },
+        "wall": {
+          "n": 310,
+          "k": 0,
+          "rate": 0.0,
+          "lo": 0.0,
+          "hi": 0.011829090768470774
+        }
+      },
+      "cells": [
+        {
+          "scenario": "alloc",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 57,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.06266748091448487
+          },
+          "inconclusive": {
+            "n": 57,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.06266748091448487
+          },
+          "cv": {
+            "n": 57,
+            "median": 0.002484034198893938,
+            "p90": 0.006139371978156695,
+            "max": 0.02995040543217809
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 0.25,
+          "false_positive": {
+            "n": 65,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05517163431881339
+          },
+          "inconclusive": {
+            "n": 65,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05517163431881339
+          },
+          "cv": {
+            "n": 65,
+            "median": 0.002345267669151217,
+            "p90": 0.06958281292724046,
+            "max": 0.1172162838422771
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 64,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05600908938663657
+          },
+          "inconclusive": {
+            "n": 64,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05600908938663657
+          },
+          "cv": {
+            "n": 64,
+            "median": 0.0015252381272543112,
+            "p90": 0.005639269952343536,
+            "max": 0.02675805611685943
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "cpu",
+          "scale": 4.0,
+          "false_positive": {
+            "n": 63,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05687235233201621
+          },
+          "inconclusive": {
+            "n": 63,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.05687235233201621
+          },
+          "cv": {
+            "n": 63,
+            "median": 0.001318290192126881,
+            "p90": 0.0033119426699863173,
+            "max": 0.017346767671996565
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "latency",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 52,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0684822087033195
+          },
+          "inconclusive": {
+            "n": 52,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0684822087033195
+          },
+          "cv": {
+            "n": 52,
+            "median": 0.001875459234154973,
+            "p90": 0.007335679630112338,
+            "max": 0.04117702389797221
+          },
+          "errors": 0
+        },
+        {
+          "scenario": "lock",
+          "scale": 1.0,
+          "false_positive": {
+            "n": 9,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3362671168799428
+          },
+          "inconclusive": {
+            "n": 9,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.3362671168799428
+          },
+          "cv": {
+            "n": 9,
+            "median": 0.003031458806609017,
+            "p90": 0.02139065952031454,
+            "max": 0.07786918582375521
+          },
+          "errors": 0
+        }
+      ],
+      "power": [
+        {
+          "config": "default",
+          "effect": 0.02,
+          "detected": {
+            "n": 43,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.08221112115413848
+          },
+          "inconclusive": {
+            "n": 43,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.08221112115413848
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.05,
+          "detected": {
+            "n": 42,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.08408385494035514
+          },
+          "inconclusive": {
+            "n": 42,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.08408385494035514
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.1,
+          "detected": {
+            "n": 42,
+            "k": 22,
+            "rate": 0.5238095238095238,
+            "lo": 0.36417797092131965,
+            "hi": 0.6799594911397739
+          },
+          "inconclusive": {
+            "n": 42,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.08408385494035514
+          }
+        },
+        {
+          "config": "default",
+          "effect": 0.2,
+          "detected": {
+            "n": 39,
+            "k": 39,
+            "rate": 1.0,
+            "lo": 0.9097488990396676,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 39,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.09025110096033434
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.02,
+          "detected": {
+            "n": 36,
+            "k": 25,
+            "rate": 0.6944444444444444,
+            "lo": 0.5189293699999347,
+            "hi": 0.8365260153715066
+          },
+          "inconclusive": {
+            "n": 36,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0973937559144919
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.05,
+          "detected": {
+            "n": 33,
+            "k": 33,
+            "rate": 1.0,
+            "lo": 0.8942371899254269,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 33,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.10576281007457927
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.1,
+          "detected": {
+            "n": 32,
+            "k": 32,
+            "rate": 1.0,
+            "lo": 0.8911188393206464,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 32,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.10888116067935288
+          }
+        },
+        {
+          "config": "sensitive",
+          "effect": 0.2,
+          "detected": {
+            "n": 32,
+            "k": 32,
+            "rate": 1.0,
+            "lo": 0.8911188393206464,
+            "hi": 1.0
+          },
+          "inconclusive": {
+            "n": 32,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.10888116067935288
+          }
+        }
+      ],
+      "hours": [
+        {
+          "hour": 17,
+          "false_positive": {
+            "n": 218,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.016779101523217432
+          },
+          "median_cv": 0.0023377099782481117
+        },
+        {
+          "hour": 18,
+          "false_positive": {
+            "n": 92,
+            "k": 0,
+            "rate": 0.0,
+            "lo": 0.0,
+            "hi": 0.03930328773951802
+          },
+          "median_cv": 0.0012825395085247916
+        }
+      ],
+      "job_spread": {
+        "jobs": 15,
+        "min_median_cv": 0.0007032972963170155,
+        "max_median_cv": 0.005251039485951639,
+        "jobs_with_false_positive": 0
+      },
+      "errors": 0
+    }
+  ],
+  "total_trials": 667
+}

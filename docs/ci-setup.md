@@ -26,10 +26,13 @@ whether the binary has frame pointers and debug info.
 
 ## GitHub-hosted runners
 
-`ubuntu-latest` works: install perf, then `sudo sysctl kernel.perf_event_paranoid=-1`. See
-`examples/workflows/pull-request.yml`. Shared runners are noisy. Expect to need 15 or more
-runs, and expect "inconclusive" (exit 4) on bad days. That result is the tool declining to
-guess. For a gate that people trust, use a **dedicated** or self-hosted runner with a fixed
+`ubuntu-latest`, `ubuntu-22.04` and `ubuntu-24.04-arm` work: install perf, then
+`sudo sysctl kernel.perf_event_paranoid=-1`. See `examples/workflows/pull-request.yml`. Only
+software events (`cpu-clock`) exist on the x86_64 runners, and the futex tracepoint needed by
+the `lock` metric is not available on any of them. In a measurement of identical binaries
+(see [calibration.md](calibration.md)) 10 runs of CPU-bound programs gave no false alarm and no
+inconclusive result, but real programs are noisier than that testbed. Expect "inconclusive"
+(exit 4) when a program is noisy; that result is the tool declining to guess. For a gate that people trust, use a **dedicated** or self-hosted runner with a fixed
 CPU frequency governor, no other jobs, and ideally pinned CPUs (`taskset`).
 
 ## Containers
