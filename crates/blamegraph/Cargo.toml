@@ -17,6 +17,7 @@ workspace = true
 
 [dependencies]
 blamegraph-core = { version = "0.1.0", path = "../blamegraph-core" }
+ctrlc = { version = "3.5", features = ["termination"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 inferno = { version = "0.12", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }

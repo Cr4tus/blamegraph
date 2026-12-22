@@ -43,14 +43,25 @@ pub enum Command {
 #[derive(Debug, Args)]
 pub struct RunArgs {
     /// Command of the base version, for example `./target-base/app --bench`.
-    #[arg(long, value_name = "CMD")]
+    #[arg(long, value_name = "CMD", conflicts_with = "base_ref")]
     pub base: Option<String>,
-    /// Command of the head version.
-    #[arg(long, value_name = "CMD")]
-    pub head: String,
+    /// Command of the head version. Without it, build `--head-ref` instead (see `--build`).
+    #[arg(
+        long,
+        value_name = "CMD",
+        conflicts_with_all = ["base_ref", "head_ref", "build", "bin", "prog_args", "trailing"]
+    )]
+    pub head: Option<String>,
     /// Compare against a stored result directory instead of running base.
-    #[arg(long, value_name = "DIR", conflicts_with = "base")]
+    #[arg(
+        long,
+        value_name = "DIR",
+        conflicts_with_all = ["base", "base_ref"]
+    )]
     pub baseline: Option<PathBuf>,
+    /// Build and profile git refs instead of running commands.
+    #[command(flatten)]
+    pub refs: RefArgs,
     /// Runs per version (default 10, or `run.runs` from the config).
     #[arg(long, short = 'n')]
     pub runs: Option<usize>,
@@ -74,6 +85,45 @@ pub struct RunArgs {
         value_name = "DIR"
     )]
     pub out: PathBuf,
+}
+
+/// Options for building two git refs and profiling the result.
+///
+/// The refs are checked out into temporary worktrees, built with `--build` and the executable
+/// at `--bin` is profiled. Every option can also be set in the `[build]` table of the
+/// configuration file; flags win.
+#[derive(Debug, Args, Default)]
+pub struct RefArgs {
+    /// Base revision (branch, tag or commit), for example `origin/main`.
+    #[arg(long, value_name = "REV")]
+    pub base_ref: Option<String>,
+    /// Head revision (default `HEAD`).
+    #[arg(long, value_name = "REV")]
+    pub head_ref: Option<String>,
+    /// Shell command that builds the program, run in each checkout.
+    #[arg(long, value_name = "CMD")]
+    pub build: Option<String>,
+    /// Built executable, relative to the work directory, for example `target/release/app`.
+    #[arg(long, value_name = "PATH")]
+    pub bin: Option<String>,
+    /// Program arguments as one string, split like a shell would. Alternative to `-- ARGS`.
+    #[arg(long = "args", value_name = "STRING", allow_hyphen_values = true)]
+    pub prog_args: Option<String>,
+    /// Environment variable for the build and the program; repeatable.
+    #[arg(long = "env", value_name = "KEY=VALUE")]
+    pub env: Vec<String>,
+    /// Directory inside the repository to build and run in (default: repository root).
+    #[arg(long, value_name = "DIR")]
+    pub workdir: Option<PathBuf>,
+    /// Keep built binaries here between runs; offered to the build as BLAMEGRAPH_CACHE_DIR.
+    #[arg(long, value_name = "DIR")]
+    pub cache_dir: Option<PathBuf>,
+    /// Build time limit in seconds (default 1800).
+    #[arg(long, value_name = "SECS")]
+    pub build_timeout: Option<u64>,
+    /// Program arguments, after `--`.
+    #[arg(last = true, value_name = "ARGS")]
+    pub trailing: Vec<String>,
 }
 
 /// Statistics and mapping options shared by `compare` and `gate`.
@@ -178,6 +228,48 @@ mod tests {
         };
         assert_eq!(g.run.runs, Some(7));
         assert_eq!(g.run.base.as_deref(), Some("a"));
+    }
+
+    #[test]
+    fn parses_ref_flow() {
+        let c = Cli::try_parse_from([
+            "blamegraph",
+            "gate",
+            "--base-ref",
+            "origin/main",
+            "--build",
+            "make",
+            "--bin",
+            "out/app",
+            "--env",
+            "A=1",
+            "--",
+            "--bench",
+            "5",
+        ])
+        .unwrap();
+        let Command::Gate(g) = c.command else {
+            panic!("not gate")
+        };
+        assert!(g.run.head.is_none());
+        assert_eq!(g.run.refs.base_ref.as_deref(), Some("origin/main"));
+        assert_eq!(g.run.refs.trailing, ["--bench", "5"]);
+        assert_eq!(g.run.refs.env, ["A=1"]);
+    }
+
+    #[test]
+    fn ref_flow_conflicts_with_commands() {
+        for extra in [
+            ["--base-ref", "x", "--base", "y"],
+            ["--base-ref", "x", "--baseline", "d"],
+        ] {
+            let mut v = vec!["blamegraph", "gate", "--head", "h"];
+            v.extend(extra);
+            assert!(Cli::try_parse_from(v).is_err());
+        }
+        assert!(
+            Cli::try_parse_from(["blamegraph", "gate", "--head", "h", "--build", "make"]).is_err()
+        );
     }
 
     #[test]

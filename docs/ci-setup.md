@@ -37,32 +37,58 @@ Docker and Podman seccomp profiles block `perf_event_open`, hence `seccomp=uncon
 
 ## Pull-request gate
 
-Build base and head, then compare:
+One step builds the pull request's base and head and compares them:
 
 ```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0          # the base commit must be present; a shallow clone is an error
 - uses: Cr4tus/blamegraph@v0.1.0
   with:
-    base-cmd: /tmp/myapp-base --bench
-    head-cmd: /tmp/myapp-head --bench
+    build-cmd: cargo build --release
+    bin: target/release/myapp
+    args: --bench
     runs: "15"
 ```
 
-The action downloads the release binary and verifies its SHA-256, runs `blamegraph gate`
-with the pull request's base and head SHAs (used to map culprits to changed files), uploads
-`diff.svg`, `verdict.json`, `report.md` and `report.sarif` as an artifact, and creates or
-updates one pull-request comment identified by the `<!-- blamegraph -->` marker. The job
-needs `pull-requests: write`. The step fails on exit code 1 and also on 4; if you prefer
+`base-ref` defaults to the pull request's base commit and `head-ref` to the checked-out commit;
+both can be set. Recipes for other toolchains are in [ci-recipes.md](ci-recipes.md), the
+mechanics (worktrees, build time limit, cache, cleanup) in [configuration.md](configuration.md).
+To use a build cache, restore a directory with `actions/cache` and pass it as `cache-dir`.
+Two ready-made binaries still work through `base-cmd` and `head-cmd`.
+
+The action downloads the release binary and verifies its SHA-256, runs `blamegraph gate`, uploads
+`diff.svg`, `verdict.json`, `report.md`, `report.sarif` (and `pr-number`) as an artifact, and
+creates or updates one pull-request comment identified by the `<!-- blamegraph -->` marker. The
+job needs `pull-requests: write`. The step fails on exit code 1 and also on 4; if you prefer
 that "inconclusive" does not block merging, set `continue-on-error` on the step or inspect
-the `exit-code` output.
+the `exit-code` output. A build failure exits with 3 and prints the end of the build output.
 
 The SVG is attached as an artifact. A GitHub comment cannot embed an artifact, so the comment
 contains the tables; to embed the image, publish `diff.svg` somewhere with a stable URL and
 pass `--image-url` to `blamegraph report`.
 
-## Nightly baseline
+## Pull requests from forks
 
-Store runs of `main` once a night and compare pull requests with `--baseline`. See
-`examples/workflows/nightly-baseline.yml`. This halves the pull-request job time but compares runs
+Pull requests from forks run with a read-only token and no secrets, so the action does not
+comment on them (the gate itself still runs and fails the check). To get the comment anyway, use
+two workflows, as in `examples/workflows/perf-fork-safe.yml` and `perf-comment.yml`:
+
+1. The `pull_request` workflow runs the pull request's code with no privileges and uploads the
+   report as an artifact (`comment: "false"`).
+2. A `workflow_run` workflow, which runs from the default branch with a token that may comment,
+   downloads that artifact and posts `report.md`. It never checks out or executes anything from
+   the pull request, and it accepts only a numeric pull request number from the artifact.
+
+Do **not** use `pull_request_target` together with a checkout of the pull request: that runs
+untrusted code with write access and secrets. Treat the artifact as untrusted data: it is posted
+as Markdown, so a fork can control the text of the comment, but not run code in your repository.
+
+## Baseline artifact mode
+
+Store runs of `main` once a night (`mode: record-baseline`, which builds and profiles head only)
+and compare pull requests with `baseline: <dir>`, which then builds and runs only the head. See
+`examples/workflows/nightly-baseline.yml` and `pull-request-baseline.yml`. This halves the pull-request job time but compares runs
 taken at different times, which is noisier; raise `runs` and keep the same runner type.
 
 ## Tuning

@@ -1,0 +1,35 @@
+# Copy to .github/workflows/perf.yml. Compares the pull request with the baseline recorded by
+# nightly-baseline.yml, so only the head is built and run. Noisier than building both refs in
+# the same job, because base and head then ran at different times.
+name: Performance gate (baseline)
+
+on:
+  pull_request:
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow perf
+        run: |
+          sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
+          sudo sysctl kernel.perf_event_paranoid=-1
+      - name: Download the latest baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow nightly-baseline.yml --branch main --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$run_id" --name perf-baseline --dir baseline
+      - uses: Cr4tus/blamegraph@v0.1.0
+        with:
+          baseline: baseline
+          build-cmd: cargo build --release
+          bin: target/release/myapp
+          env: RUSTFLAGS=-C force-frame-pointers=yes
+          runs: "20"
