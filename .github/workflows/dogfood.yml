@@ -1,39 +1,88 @@
 name: Dogfood
 
-# Runs blamegraph on its own analysis code: builds the selfbench example at the pull request
-# base and head and gates on the difference.
+# blamegraph gating its own analysis code. It builds the selfbench example at the pull request
+# base and at the head, then runs the repository's own action on the two binaries.
+#
+# Caveat: this runs on a shared GitHub-hosted runner, which has noisy neighbours and no fixed
+# CPU frequency. The statistics answer "inconclusive" (exit 4) instead of guessing, but a small
+# real regression can still be missed and a rare false alarm is possible. The gate is therefore
+# advisory until the repository variable DOGFOOD_BLOCKING is set to "true", which the owner
+# should do only after watching it for a few weeks. For a trustworthy gate use a dedicated
+# runner (see docs/ci-setup.md).
 on:
   pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "action.yml"
+      - ".github/workflows/dogfood.yml"
+
+concurrency:
+  group: dogfood-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # perf unwinds with frame pointers by default.
+  RUSTFLAGS: -C force-frame-pointers=yes
 
 jobs:
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      # Needed by the action to post its comment. Pull requests from forks get a read-only
+      # token regardless, so the comment is switched off for them below.
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - name: Allow perf
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install perf and allow sampling
         run: |
           sudo apt-get update
           sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)" || sudo apt-get install -y linux-tools-generic
           sudo sysctl kernel.perf_event_paranoid=-1
-      - name: Build head and base
+          sudo sysctl kernel.kptr_restrict=0
+      - name: Build the tool and the head benchmark
+        run: |
+          cargo build --release --locked -p blamegraph
+          cargo build --release --locked -p blamegraph-core --example selfbench
+          cp target/release/blamegraph "$RUNNER_TEMP/blamegraph"
+          cp target/release/examples/selfbench "$RUNNER_TEMP/selfbench-head"
+      - name: Build the base benchmark
+        id: base
         env:
-          RUSTFLAGS: -C force-frame-pointers=yes
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          cargo build --release -p blamegraph --target-dir target-tool
-          cargo build --release -p blamegraph-core --example selfbench
-          cp target/release/examples/selfbench /tmp/selfbench-head
-          git worktree add ../base "$BASE_SHA"
-          # The base may predate the selfbench example; skip the gate then.
-          if [ -f ../base/crates/blamegraph-core/examples/selfbench.rs ]; then
-            (cd ../base && cargo build --release -p blamegraph-core --example selfbench)
-            cp ../base/target/release/examples/selfbench /tmp/selfbench-base
+          git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+          # The base may predate the selfbench example. Then there is nothing to compare.
+          if [ ! -f "$RUNNER_TEMP/base/crates/blamegraph-core/examples/selfbench.rs" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          cargo build --release -p blamegraph-core --example selfbench \
+            --manifest-path "$RUNNER_TEMP/base/Cargo.toml" --target-dir "$RUNNER_TEMP/base-target"
+          cp "$RUNNER_TEMP/base-target/release/examples/selfbench" "$RUNNER_TEMP/selfbench-base"
+          echo "present=true" >> "$GITHUB_OUTPUT"
       - name: Gate
-        run: |
-          if [ ! -f /tmp/selfbench-base ]; then echo "No selfbench at base, skipping."; exit 0; fi
-          ./target-tool/release/blamegraph gate --base /tmp/selfbench-base --head /tmp/selfbench-head --runs 15
+        if: steps.base.outputs.present == 'true'
+        # Advisory unless DOGFOOD_BLOCKING is "true". The result still shows in the comment.
+        continue-on-error: ${{ vars.DOGFOOD_BLOCKING != 'true' }}
+        uses: ./
+        with:
+          binary-path: ${{ runner.temp }}/blamegraph
+          base-cmd: ${{ runner.temp }}/selfbench-base
+          head-cmd: ${{ runner.temp }}/selfbench-head
+          runs: "15"
+          comment: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
