@@ -14,7 +14,7 @@ use clap::Parser;
 
 fn main() {
     let cli = cli::Cli::parse();
-    match commands::dispatch(cli.command, cli.json, &collect::PerfCollector) {
+    match commands::dispatch(cli.command, cli.json, &collect::PerfCollector::default()) {
         Ok(code) => std::process::exit(code),
         Err(e) => {
             eprintln!("blamegraph: error: {e}");

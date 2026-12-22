@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use blamegraph_core::config::RunConfig;
@@ -141,7 +142,16 @@ pub fn classify_perf_error(stderr: &str) -> Option<String> {
 }
 
 /// Collector that uses the real `perf` binary.
-pub struct PerfCollector;
+///
+/// When `perf_event_paranoid` forbids kernel profiling (the default of 2 on many distributions
+/// and in many containers), it falls back to user-space sampling: the event gets the `:u`
+/// modifier, only user-space call chains are recorded and `perf record` is told not to open the
+/// system-wide BPF side-band event, which needs `CAP_PERFMON`. The choice is remembered, and a
+/// warning is attached to the run that triggered it.
+#[derive(Default)]
+pub struct PerfCollector {
+    user_only: AtomicBool,
+}
 
 fn check_command(command: &[String]) -> Result<(), CliError> {
     let prog = &command[0];
@@ -175,6 +185,8 @@ fn perf(args: &[&str], stdout_piped: bool) -> Result<std::process::Output, CliEr
 }
 
 impl PerfCollector {
+    /// Records `event`. With `user_fallback`, a permission failure is retried once in
+    /// user-space-only mode (see the type docs).
     fn record(
         &self,
         req: &Request<'_>,
@@ -182,7 +194,35 @@ impl PerfCollector {
         event: &str,
         env: &[(&str, &Path)],
         opts: ScriptOptions,
+        user_fallback: bool,
     ) -> Result<(Folded, f64), CliError> {
+        let user = user_fallback && self.user_only.load(Ordering::Relaxed);
+        match self.record_once(req, tmp, event, env, opts, user) {
+            Err((_, true)) if user_fallback && !user => {
+                self.user_only.store(true, Ordering::Relaxed);
+                self.record_once(req, tmp, event, env, opts, true)
+                    .map_err(|(e, _)| e)
+            }
+            other => other.map_err(|(e, _)| e),
+        }
+    }
+
+    /// One `perf record` and `perf script`. The error carries whether it was a permission
+    /// problem.
+    fn record_once(
+        &self,
+        req: &Request<'_>,
+        tmp: &Path,
+        event: &str,
+        env: &[(&str, &Path)],
+        opts: ScriptOptions,
+        user_only: bool,
+    ) -> Result<(Folded, f64), (CliError, bool)> {
+        let event = if user_only {
+            format!("{event}:u")
+        } else {
+            event.to_owned()
+        };
         let data = tmp.join(format!("{}.data", event.replace(':', "_")));
         let data_s = data.to_string_lossy().into_owned();
         let hz = req.cfg.sample_hz.to_string();
@@ -192,13 +232,16 @@ impl PerfCollector {
             "-F",
             &hz,
             "-e",
-            event,
+            &event,
             "--call-graph",
             &req.cfg.call_graph,
             "-o",
             &data_s,
-            "--",
         ];
+        if user_only {
+            args.extend(["--user-callchains", "--no-bpf-event"]);
+        }
+        args.push("--");
         args.extend(req.command.iter().map(String::as_str));
         let mut cmd = Command::new("perf");
         cmd.args(&args)
@@ -210,32 +253,39 @@ impl PerfCollector {
         }
         let start = Instant::now();
         let out = cmd.output().map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                CliError::Env(
-                    "`perf` was not found. Install linux-perf or linux-tools and put it on PATH."
-                        .into(),
-                )
+            let msg = if e.kind() == std::io::ErrorKind::NotFound {
+                "`perf` was not found. Install linux-perf or linux-tools and put it on PATH."
+                    .to_owned()
             } else {
-                CliError::Env(format!("cannot start perf: {e}"))
-            }
+                format!("cannot start perf: {e}")
+            };
+            (CliError::Env(msg), false)
         })?;
         let wall = start.elapsed().as_secs_f64();
         let stderr = String::from_utf8_lossy(&out.stderr);
         if !out.status.success() || !data.exists() {
-            return Err(CliError::Env(classify_perf_error(&stderr).unwrap_or_else(
-                || format!("perf record failed ({}): {}", out.status, stderr.trim()),
-            )));
+            let perm = classify_perf_error(&stderr);
+            let msg = perm.clone().unwrap_or_else(|| {
+                format!("perf record failed ({}): {}", out.status, stderr.trim())
+            });
+            return Err((CliError::Env(msg), perm.is_some()));
         }
-        let mut sargs = vec!["script", "-i", data_s.as_str()];
+        // `--no-inline` keeps the frames the symbol table knows. Expanding inlined frames would
+        // report a leaf such as `<u64>::wrapping_add` instead of the function that contains it,
+        // and inlining choices differ between builds, which would show up as false changes.
+        let mut sargs = vec!["script", "--no-inline", "-i", data_s.as_str()];
         if !req.cfg.demangle {
             sargs.push("--no-demangle");
         }
-        let script = perf(&sargs, true)?;
+        let script = perf(&sargs, true).map_err(|e| (e, false))?;
         if !script.status.success() {
-            return Err(CliError::Env(format!(
-                "perf script failed: {}",
-                String::from_utf8_lossy(&script.stderr).trim()
-            )));
+            return Err((
+                CliError::Env(format!(
+                    "perf script failed: {}",
+                    String::from_utf8_lossy(&script.stderr).trim()
+                )),
+                false,
+            ));
         }
         Ok((
             parse_perf_script(&String::from_utf8_lossy(&script.stdout), opts),
@@ -287,7 +337,16 @@ impl Collector for PerfCollector {
             "cpu-clock",
             &[(LATENCY_ENV, &latency_file)],
             cpu_opts,
+            true,
         )?;
+        if self.user_only.load(Ordering::Relaxed) {
+            warnings.push(
+                "perf may not profile the kernel here (kernel.perf_event_paranoid is above 1), \
+                 so only user-space samples were recorded; time spent in system calls is not \
+                 attributed"
+                    .to_owned(),
+            );
+        }
         if cpu.is_empty() {
             return Err(CliError::Env(
                 "perf recorded no samples. The program may be too short or exited immediately; \
@@ -351,7 +410,7 @@ impl Collector for PerfCollector {
                 ],
                 ..ScriptOptions::default()
             };
-            match self.record(req, &tmp, "syscalls:sys_enter_futex", &[], opts) {
+            match self.record(req, &tmp, "syscalls:sys_enter_futex", &[], opts, false) {
                 Ok((lock, _)) => data.lock = Some(lock),
                 Err(e) => warnings.push(format!(
                     "lock contention skipped: {e} (the futex tracepoint needs root or \
@@ -469,12 +528,12 @@ mod tests {
 
     #[test]
     fn warm_up_reports_failing_command() {
-        let e = PerfCollector
+        let e = PerfCollector::default()
             .warm_up(&["sh".into(), "-c".into(), "exit 3".into()])
             .unwrap_err();
         assert_eq!(e.exit_code(), 2);
         assert!(
-            PerfCollector
+            PerfCollector::default()
                 .warm_up(&["sh".into(), "-c".into(), "exit 0".into()])
                 .is_ok()
         );
