@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 exclude = ["fuzz"]
-members = ["crates/blamegraph-core", "crates/blamegraph", "crates/blamegraph-shim", "crates/testbed"]
+members = ["crates/blamegraph-core", "crates/blamegraph", "crates/blamegraph-shim", "crates/blamegraph-alloc", "crates/testbed"]
 
 [workspace.package]
 version = "0.1.0"

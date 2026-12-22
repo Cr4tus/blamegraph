@@ -1,0 +1,24 @@
+[package]
+name = "blamegraph-alloc"
+description = "Global allocator wrapper that records allocation counts, bytes and stacks for blamegraph, for static and musl builds"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["allocator", "profiling", "performance", "regression", "musl"]
+categories = ["development-tools::profiling", "memory-management"]
+include = ["src/**", "tests/**", "c/**", "README.md", "LICENSE"]
+
+# A `GlobalAlloc` wrapper and the unwinder calls it needs are unsafe by nature. Every unsafe
+# block carries a SAFETY comment.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[dev-dependencies]
+tempfile = "3.27.0"
