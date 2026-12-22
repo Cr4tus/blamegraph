@@ -152,6 +152,11 @@ pub struct RunConfig {
     pub metrics: Vec<String>,
     /// Whether `perf script` should demangle symbols.
     pub demangle: bool,
+    /// `perf record` call-graph mode: `fp`, `dwarf` or `lbr`.
+    pub call_graph: String,
+    /// How often to time the whole command when the `latency` metric is on and the program
+    /// writes no latency file itself.
+    pub latency_iterations: usize,
 }
 
 impl Default for RunConfig {
@@ -162,6 +167,8 @@ impl Default for RunConfig {
             sample_hz: 999,
             metrics: vec!["cpu".into()],
             demangle: true,
+            call_graph: "fp".into(),
+            latency_iterations: 20,
         }
     }
 }
@@ -223,6 +230,12 @@ impl Config {
         }
         if self.run.sample_hz == 0 {
             return bad("run.sample_hz must be positive");
+        }
+        if !["fp", "dwarf", "lbr"].contains(&self.run.call_graph.as_str()) {
+            return bad("run.call_graph must be fp, dwarf or lbr");
+        }
+        if self.run.latency_iterations == 0 {
+            return bad("run.latency_iterations must be at least 1");
         }
         if self.stats.max_cv <= 0.0 {
             return bad("stats.max_cv must be positive");
@@ -294,6 +307,8 @@ mod tests {
             "unknown = 1\n",
             "[thresholds.cpu]\nmin_rel = -1\nmin_abs = 0\n",
             "[run\n",
+            "[run]\ncall_graph = \"magic\"\n",
+            "[run]\nlatency_iterations = 0\n",
         ] {
             assert!(
                 matches!(Config::from_toml(bad), Err(Error::Config(_))),

@@ -1,0 +1,196 @@
+//! Command implementations.
+
+use std::path::{Path, PathBuf};
+
+use blamegraph_core::config::Config;
+
+use crate::cli::{AnalysisArgs, Command, CompareArgs, GateArgs, ReportArgs, RunArgs};
+use crate::collect::{Collector, split_command};
+use crate::error::{CliError, EXIT_PASS, io_error, status_exit};
+use crate::output::{use_color, verdict_text};
+use crate::pipeline::{self, Format, GitRange};
+use crate::runner::{self, Plan};
+
+fn load_config(path: Option<&Path>) -> Result<Config, CliError> {
+    let (path, explicit) = match path {
+        Some(p) => (p.to_path_buf(), true),
+        None => (PathBuf::from("blamegraph.toml"), false),
+    };
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Config::from_toml(&text)
+            .map_err(|e| CliError::Usage(format!("{}: {e}", path.display()))),
+        Err(e) if !explicit && e.kind() == std::io::ErrorKind::NotFound => Ok(Config::default()),
+        Err(e) => Err(io_error("read config", &path, &e)),
+    }
+}
+
+fn apply_analysis(cfg: &mut Config, a: &AnalysisArgs) -> Result<(), CliError> {
+    if let Some(f) = a.fdr {
+        cfg.stats.fdr = f;
+    }
+    if let Some(s) = a.seed {
+        cfg.stats.seed = s;
+    }
+    Ok(cfg.validate()?)
+}
+
+fn apply_run(cfg: &mut Config, a: &RunArgs) -> Result<(), CliError> {
+    if let Some(n) = a.runs {
+        cfg.run.runs = n;
+    }
+    if let Some(n) = a.warmup {
+        cfg.run.warmup = n;
+    }
+    if let Some(m) = &a.metrics {
+        cfg.run.metrics = m.clone();
+    }
+    Ok(cfg.validate()?)
+}
+
+fn git_range(a: &AnalysisArgs) -> Option<GitRange> {
+    match (&a.git_base, &a.git_head) {
+        (Some(b), Some(h)) => Some(GitRange {
+            base: b.clone(),
+            head: h.clone(),
+        }),
+        _ => None,
+    }
+}
+
+/// Runs a command and returns the process exit code.
+pub fn dispatch(command: Command, json: bool, collector: &dyn Collector) -> Result<i32, CliError> {
+    match command {
+        Command::Run(a) => run(&a, json, collector).map(|()| EXIT_PASS),
+        Command::Compare(a) => compare(&a, json),
+        Command::Report(a) => report(&a, json),
+        Command::Gate(a) => gate(&a, json, collector),
+    }
+}
+
+/// The stored baseline to compare against: `--baseline`, or `baseline.path` from the config
+/// when no `--base` command is given.
+fn effective_baseline(a: &RunArgs, cfg: &Config) -> Option<PathBuf> {
+    match (&a.base, &a.baseline) {
+        (None, Some(p)) => Some(p.clone()),
+        (None, None) => cfg.baseline.path.as_ref().map(PathBuf::from),
+        _ => None,
+    }
+}
+
+fn plan_for<'a>(a: &RunArgs, cfg: &'a Config) -> Result<Plan<'a>, CliError> {
+    let base = match (&a.base, effective_baseline(a, cfg)) {
+        (Some(b), _) => Some(split_command(b)?),
+        (None, Some(_)) => None,
+        (None, None) => {
+            return Err(CliError::Usage(
+                "give --base <CMD> or --baseline <DIR> (or baseline.path in the config) to say \
+                 what to compare against"
+                    .into(),
+            ));
+        }
+    };
+    let shim = if cfg.wants("alloc") {
+        runner::find_shim(a.shim.as_deref())
+    } else {
+        None
+    };
+    Ok(Plan {
+        base,
+        head: split_command(&a.head)?,
+        cfg,
+        out: a.out.clone(),
+        shim,
+    })
+}
+
+fn run(a: &RunArgs, json: bool, collector: &dyn Collector) -> Result<(), CliError> {
+    let mut cfg = load_config(a.config.as_deref())?;
+    apply_run(&mut cfg, a)?;
+    let plan = plan_for(a, &cfg)?;
+    let meta = runner::execute(collector, &plan, &mut |m| eprintln!("blamegraph: {m}"))?;
+    for w in &meta.warnings {
+        eprintln!("blamegraph: warning: {w}");
+    }
+    if json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&meta).unwrap_or_default()
+        );
+    } else {
+        println!(
+            "Saved {} runs per version to {}",
+            meta.runs,
+            a.out.display()
+        );
+    }
+    Ok(())
+}
+
+fn print_verdict(v: &blamegraph_core::analyze::Verdict, notes: &[String], json: bool) {
+    for n in notes {
+        eprintln!("blamegraph: warning: {n}");
+    }
+    if json {
+        println!("{}", blamegraph_core::report::json(v));
+    } else {
+        print!("{}", verdict_text(v, use_color()));
+    }
+}
+
+fn compare(a: &CompareArgs, json: bool) -> Result<i32, CliError> {
+    let mut cfg = load_config(a.config.as_deref())?;
+    apply_analysis(&mut cfg, &a.analysis)?;
+    let (v, notes) = pipeline::compare(
+        &a.base,
+        &a.head,
+        a.baseline,
+        &cfg,
+        git_range(&a.analysis).as_ref(),
+        &a.out,
+    )?;
+    print_verdict(&v, &notes, json);
+    Ok(status_exit(v.status))
+}
+
+fn parse_formats(list: &[String]) -> Result<Vec<Format>, CliError> {
+    Format::parse_list(&list.join(","))
+}
+
+fn report(a: &ReportArgs, json: bool) -> Result<i32, CliError> {
+    let formats = parse_formats(&a.formats)?;
+    let (v, files) = pipeline::render(&a.dir, &formats, a.image_url.as_deref())?;
+    if json {
+        println!("{}", blamegraph_core::report::json(&v));
+    } else {
+        for f in files {
+            println!("wrote {}", f.display());
+        }
+    }
+    Ok(EXIT_PASS)
+}
+
+fn gate(a: &GateArgs, json: bool, collector: &dyn Collector) -> Result<i32, CliError> {
+    let mut cfg = load_config(a.run.config.as_deref())?;
+    apply_run(&mut cfg, &a.run)?;
+    apply_analysis(&mut cfg, &a.analysis)?;
+    let plan = plan_for(&a.run, &cfg)?;
+    let meta = runner::execute(collector, &plan, &mut |m| eprintln!("blamegraph: {m}"))?;
+    let mut notes = meta.warnings.clone();
+    let (base_dir, baseline_mode) = match effective_baseline(&a.run, &cfg) {
+        Some(b) => (b, true),
+        None => (a.run.out.clone(), false),
+    };
+    let (v, n) = pipeline::compare(
+        &base_dir,
+        &a.run.out,
+        baseline_mode,
+        &cfg,
+        git_range(&a.analysis).as_ref(),
+        &a.run.out,
+    )?;
+    notes.extend(n);
+    let formats = [Format::Markdown, Format::Sarif, Format::Svg];
+    pipeline::render(&a.run.out, &formats, a.image_url.as_deref())?;
+    print_verdict(&v, &notes, json);
+    Ok(status_exit(v.status))
+}
