@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::analyze::{Status, Verdict};
 use crate::config::QualityConfig;
 use crate::folded::Folded;
 
@@ -171,6 +172,27 @@ impl StackQuality {
     }
 }
 
+/// Records the stack quality in the verdict. Poor stacks add a warning with the fix and, with
+/// `quality.action = "inconclusive"`, turn a pass into an inconclusive result: a pass built on
+/// wrong stacks is not evidence. A confirmed regression is never hidden.
+pub fn apply_quality(verdict: &mut Verdict, quality: StackQuality, cfg: &QualityConfig) {
+    if let Some(a) = quality.advice() {
+        verdict.warnings.push(a);
+    }
+    if quality.grade == Grade::Poor
+        && cfg.action == "inconclusive"
+        && verdict.status == Status::Pass
+    {
+        verdict.status = Status::Inconclusive;
+        verdict.summary = format!(
+            "Inconclusive: {:.0}% of the CPU samples have unusable call stacks, so a pass cannot \
+             be trusted. See the warning for the fix.",
+            quality.bad_share * 100.0
+        );
+    }
+    verdict.stack_quality = Some(quality);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -227,6 +249,52 @@ mod tests {
         let e = assess(&Folded::new(), &QualityConfig::default());
         assert_eq!(e.grade, Grade::Insufficient);
         assert_eq!(e.bad_share, 0.0);
+    }
+
+    fn passing_verdict() -> Verdict {
+        use crate::config::{Config, Filter};
+        use crate::testing::{rng, synthetic_run};
+        let mut r = rng(3);
+        let runs: Vec<_> = (0..6)
+            .map(|_| {
+                synthetic_run(&mut r, &[("main;a", 1.0)], 1000.0, 0.01, 0.0)
+                    .metrics(&Filter::default())
+            })
+            .collect();
+        crate::analyze::analyze(&runs, &runs, &Config::default())
+    }
+
+    #[test]
+    fn poor_stacks_turn_a_pass_inconclusive() {
+        let cfg = QualityConfig::default();
+        let mut v = passing_verdict();
+        assert_eq!(v.status, Status::Pass);
+        apply_quality(&mut v, q("hot 100\n"), &cfg);
+        assert_eq!(v.status, Status::Inconclusive);
+        assert_eq!(v.warnings.len(), 1);
+        assert!(v.summary.contains("unusable call stacks"));
+    }
+
+    #[test]
+    fn warn_action_and_good_stacks_keep_the_pass() {
+        let mut cfg = QualityConfig::default();
+        let mut v = passing_verdict();
+        apply_quality(&mut v, q("_start;main;a 100\n"), &cfg);
+        assert_eq!(v.status, Status::Pass);
+        assert!(v.warnings.is_empty());
+        cfg.action = "warn".into();
+        let mut v = passing_verdict();
+        apply_quality(&mut v, q("hot 100\n"), &cfg);
+        assert_eq!(v.status, Status::Pass);
+        assert_eq!(v.warnings.len(), 1);
+    }
+
+    #[test]
+    fn a_regression_is_never_hidden() {
+        let mut v = passing_verdict();
+        v.status = Status::Regression;
+        apply_quality(&mut v, q("hot 100\n"), &QualityConfig::default());
+        assert_eq!(v.status, Status::Regression);
     }
 
     #[test]

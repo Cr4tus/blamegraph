@@ -34,6 +34,17 @@ pub struct MannWhitney {
     pub method: PValueMethod,
 }
 
+/// Two-sided exact permutation p-value when the `n` base and `m` head observations are fully
+/// separated: `2 / C(n + m, n)`, capped at 1.
+pub fn exact_separation_p(n: usize, m: usize) -> f64 {
+    let k = n.min(m);
+    let mut c = 1.0_f64;
+    for i in 0..k {
+        c = c * (n + m - i) as f64 / (i + 1) as f64;
+    }
+    (2.0 / c).min(1.0)
+}
+
 /// Median of a slice. Returns `NaN` for an empty slice.
 pub fn median(values: &[f64]) -> f64 {
     let mut v = values.to_vec();

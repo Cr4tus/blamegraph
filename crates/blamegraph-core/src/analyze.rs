@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::config::Config;
-use crate::model::{MetricId, MetricKind, RunMetrics};
+use crate::model::{Family, MetricId, MetricKind, RunMetrics};
 use crate::stats::{self, PValueMethod};
 
 /// Overall result of a comparison.
@@ -157,6 +157,15 @@ pub struct Verdict {
     pub noise: Noise,
     /// One-sentence explanation of the status.
     pub summary: String,
+    /// Whether the deterministic effect-size rule was used instead of the rank test.
+    #[serde(default)]
+    pub deterministic: bool,
+    /// Problems with the data that the reader should know about, for example unusable stacks.
+    #[serde(default)]
+    pub warnings: Vec<String>,
+    /// Call-stack quality of the CPU samples, when it was checked.
+    #[serde(default)]
+    pub stack_quality: Option<crate::stacks::StackQuality>,
 }
 
 fn fnv1a(s: &str) -> u64 {
@@ -166,6 +175,23 @@ fn fnv1a(s: &str) -> u64 {
         h = h.wrapping_mul(0x0100_0000_01b3);
     }
     h
+}
+
+fn min_max(v: &[f64]) -> (f64, f64) {
+    v.iter()
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &x| {
+            (lo.min(x), hi.max(x))
+        })
+}
+
+/// Every head value is above every base value.
+fn separated_up(x: &[f64], y: &[f64]) -> bool {
+    min_max(y).0 > min_max(x).1
+}
+
+/// Every head value is below every base value.
+fn separated_down(x: &[f64], y: &[f64]) -> bool {
+    min_max(y).1 < min_max(x).0
 }
 
 fn column(runs: &[RunMetrics], id: &MetricId) -> Vec<f64> {
@@ -215,12 +241,18 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
         head_med: f64,
         rel: Option<f64>,
         mw: stats::MannWhitney,
+        det: bool,
     }
+    let deterministic = cfg.deterministic_only();
     let mut cands: Vec<Cand> = Vec::new();
     // Positive shift per kind among candidates: denominator of the contribution share.
     let mut positive_total: BTreeMap<MetricKind, f64> = BTreeMap::new();
     let examined = ids.len();
     for id in ids {
+        // Wall time is not measured under callgrind, so it says nothing there.
+        if deterministic && id.kind == MetricKind::Wall {
+            continue;
+        }
         let x = column(base, id);
         let y = column(head, id);
         let shift = stats::hodges_lehmann(&x, &y);
@@ -233,10 +265,18 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
         if shift.abs() < th.min_abs || rel.is_some_and(|r| r < th.min_rel) {
             continue;
         }
+        let det = deterministic && id.kind.family() == Family::Instructions;
+        // Jitter in the environment (address layout, environment size) moves counts a little.
+        if det && rel.is_some_and(|r| r < sc.noise_floor) {
+            continue;
+        }
         if shift > 0.0 {
             *positive_total.entry(id.kind).or_insert(0.0) += shift;
         }
-        let mw = stats::mann_whitney(&x, &y);
+        let mut mw = stats::mann_whitney(&x, &y);
+        if det && (separated_up(&x, &y) || separated_down(&x, &y)) {
+            mw.p = stats::exact_separation_p(x.len(), y.len());
+        }
         cands.push(Cand {
             id: id.clone(),
             head_med: stats::median(&y),
@@ -246,16 +286,38 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
             base_med,
             rel,
             mw,
+            det,
         });
     }
 
     let q = stats::benjamini_hochberg(&cands.iter().map(|c| c.mw.p).collect::<Vec<_>>());
+    // Deterministic metrics skip the rank test: with near-zero variance it has no power at
+    // small run counts and is degenerate on ties. Clear separation of the two groups plus a
+    // relative effect above the threshold and the noise floor decides instead.
+    let q: Vec<f64> = cands
+        .iter()
+        .zip(q)
+        .map(|(c, q)| if c.det { c.mw.p } else { q })
+        .collect();
     let tested = cands.len();
     let mut findings: Vec<Finding> = Vec::with_capacity(tested);
     for (c, q) in cands.into_iter().zip(q) {
         let significant = q <= sc.fdr;
         let (mut ci_low, mut ci_high, mut outcome) = (None, None, Outcome::Fluctuation);
-        if significant {
+        if c.det {
+            let up = c.shift > 0.0 && separated_up(&c.x, &c.y);
+            let down = c.shift < 0.0 && separated_down(&c.x, &c.y);
+            // Exact range of all pairwise head-minus-base differences.
+            let (xmin, xmax) = min_max(&c.x);
+            let (ymin, ymax) = min_max(&c.y);
+            ci_low = Some(ymin - xmax);
+            ci_high = Some(ymax - xmin);
+            if up {
+                outcome = Outcome::Regressed;
+            } else if down {
+                outcome = Outcome::Improved;
+            }
+        } else if significant {
             let seed = sc.seed ^ fnv1a(&format!("{:?}/{}", c.id.kind, c.id.name));
             let (lo, hi) = stats::bootstrap_shift_ci(&c.x, &c.y, sc.bootstrap, sc.confidence, seed);
             ci_low = Some(lo);
@@ -333,15 +395,20 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
     let wall = MetricId::new(MetricKind::Wall, crate::model::PROCESS);
     let cv_base = stats::coefficient_of_variation(&column(base, &wall));
     let cv_head = stats::coefficient_of_variation(&column(head, &wall));
+    let min_runs = if deterministic {
+        sc.min_runs_deterministic
+    } else {
+        sc.min_runs
+    };
     let noise = Noise {
         runs_base: base.len(),
         runs_head: head.len(),
-        min_runs: sc.min_runs,
+        min_runs,
         cv_base,
         cv_head,
         max_cv: sc.max_cv,
-        too_few_runs: base.len() < sc.min_runs || head.len() < sc.min_runs,
-        noisy: cv_base > sc.max_cv || cv_head > sc.max_cv,
+        too_few_runs: base.len() < min_runs || head.len() < min_runs,
+        noisy: !deterministic && (cv_base > sc.max_cv || cv_head > sc.max_cv),
     };
 
     let regressed = findings.iter().any(|f| f.outcome == Outcome::Regressed);
@@ -392,6 +459,9 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
         culprits,
         noise,
         summary,
+        deterministic,
+        warnings: Vec::new(),
+        stack_quality: None,
     }
 }
 
