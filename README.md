@@ -138,8 +138,15 @@ reports the regression in `checksum` and then passes on the fix.
   machines without a hardware PMU, but they are time-based, not cycle-based.
 * **Sampling error.** Functions with few samples per run have noisy estimates. Thresholds
   keep tiny changes from failing builds, and also hide them.
-* **Symbols.** Frame pointers (or `call_graph = "dwarf"`) and unstripped binaries are needed
-  for useful function names.
+* **Symbols and stacks.** Frame pointers (or `call_graph = "dwarf"` or `"auto"`) and
+  unstripped binaries are needed for useful function names. blamegraph measures the share of
+  unusable call stacks, prints the fix, and reports a pass on poor stacks as inconclusive.
+  `blamegraph doctor --binary PATH` checks a binary and the machine.
+* **Small regressions.** Sampling did not find 3 to 4% regressions at 10 runs in our test.
+  `metrics = ["instructions"]` with `instructions_source = "callgrind"` counts instructions
+  deterministically (valgrind, 20 to 50 times slower) and found them with 3 runs; see
+  [docs/how-it-works.md](docs/how-it-works.md#deterministic-mode-callgrind). The perf
+  hardware-counter source is untested on real hardware.
 * **Allocations.** glibc and dynamically linked programs only; `posix_memalign` is not hooked;
   names need `-rdynamic`. eBPF-based collection is not implemented (roadmap).
 * **Lock contention.** It counts `futex` system calls attributed to the application frame,

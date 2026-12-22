@@ -110,6 +110,42 @@ Wall time is the noise probe because it exists for every run regardless of the m
 collected. A quiet wall clock does not prove that individual functions are quiet; the
 per-function tests are what decide.
 
+## Deterministic metrics
+
+Instruction counts from callgrind do not vary the way timings do. The same binary gives the
+same count up to small environment effects (address-space layout, environment size, which
+changes a few instructions in the dynamic loader). With variance near zero:
+
+* the Mann-Whitney test has no power at small run counts (3 versus 3 can never give a
+  two-sided p below 0.1) and is degenerate when all values tie;
+* any relative threshold would be crossed by a one-instruction difference if the base value
+  were small.
+
+So when `run.metrics = ["instructions"]` and `run.instructions_source = "callgrind"`
+(`Config::deterministic_only`), `instr_self` and `instr_inclusive` are decided by an
+effect-size rule instead of the rank test:
+
+1. The Hodges-Lehmann shift must pass the practical threshold (`thresholds.instructions`,
+   default 1% and 100,000 instructions) and be at least `stats.noise_floor` (default 0.2%)
+   of the base median. The floor is the allowance for environment jitter.
+2. The two groups must be **completely separated**: every head value above every base value
+   (regression) or below (improvement). Any overlap is a fluctuation, so jitter wider than
+   the effect cannot cause a regression.
+3. The reported p-value is the exact permutation p of complete separation,
+   `2 / C(n+m, n)` (0.1 for 3 and 3, 0.0079 for 5 and 5). It is informational; the rule
+   above decides. The interval is the exact range of head-minus-base differences, not a
+   bootstrap.
+
+`stats.min_runs_deterministic` (default 3) replaces `stats.min_runs`. Wall time is ignored
+(it is not measured under callgrind) and so is the wall-time noise check. Behaviour is
+checked by `crates/blamegraph-core/tests/deterministic.rs`: zero variance finds 3% and 5%
+effects with 3 runs; 200 A/A comparisons with 0.05% jitter produce no regression; 100
+comparisons of a 3% regression with the same jitter find it every time; overlapping groups,
+shifts below the noise floor, and too few runs do not regress.
+
+Instruction counts from `perf` sampling are not deterministic (sample placement varies), so
+they use the normal pipeline above.
+
 ## What the tests verify
 
 * `stats.rs` unit tests check the normal CDF against table values, the exact U

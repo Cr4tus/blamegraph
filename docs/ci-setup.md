@@ -13,6 +13,17 @@
   and keep debug symbols (`-g`, or `debug = 1` in a Cargo profile). Otherwise set
   `call_graph = "dwarf"`, which is more expensive but needs no frame pointers.
 
+## Noisy runners and deterministic counts
+
+Shared runners have no hardware counters and noisy neighbours. For small regressions, collect
+instruction counts with valgrind instead of sampling: install valgrind, set
+`metrics = ["instructions"]`, `instructions_source = "callgrind"` and `runs = 3`. Use a short
+workload, since callgrind is 20 to 50 times slower than native. See
+[how-it-works.md](how-it-works.md#deterministic-mode-callgrind).
+
+Run `blamegraph doctor --binary PATH` once on the runner to see which events work and
+whether the binary has frame pointers and debug info.
+
 ## GitHub-hosted runners
 
 `ubuntu-latest` works: install perf, then `sudo sysctl kernel.perf_event_paranoid=-1`. See
