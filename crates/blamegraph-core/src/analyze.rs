@@ -178,6 +178,26 @@ fn column(runs: &[RunMetrics], id: &MetricId) -> Vec<f64> {
 ///
 /// Absent metrics count as zero in a run. The result depends only on the inputs and
 /// `cfg.stats.seed`.
+///
+/// ```
+/// use blamegraph_core::analyze::{analyze, Status};
+/// use blamegraph_core::config::{Config, Filter};
+/// use blamegraph_core::testing::{rng, synthetic_run};
+///
+/// let mut r = rng(1);
+/// let mut group = |hot: f64| -> Vec<_> {
+///     (0..10)
+///         .map(|_| {
+///             synthetic_run(&mut r, &[("main;hot", hot), ("main;io", 1.0)], 1000.0, 0.02, 0.0)
+///                 .metrics(&Filter::default())
+///         })
+///         .collect()
+/// };
+/// let (base, head) = (group(2.0), group(3.0));
+/// let verdict = analyze(&base, &head, &Config::default());
+/// assert_eq!(verdict.status, Status::Regression);
+/// assert_eq!(verdict.culprits[0].name, "hot");
+/// ```
 pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdict {
     let sc = &cfg.stats;
     let ids: BTreeSet<&MetricId> = base
