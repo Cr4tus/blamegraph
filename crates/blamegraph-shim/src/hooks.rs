@@ -125,8 +125,11 @@ fn record(bytes: usize) {
 }
 
 /// Interposed `malloc`.
+///
+/// # Safety
+/// Same contract as the libc function of that name.
 #[unsafe(no_mangle)]
-pub extern "C" fn malloc(size: usize) -> *mut c_void {
+pub unsafe extern "C" fn malloc(size: usize) -> *mut c_void {
     // SAFETY: forwards the caller's request unchanged to glibc's allocator.
     let p = unsafe { __libc_malloc(size) };
     if !p.is_null() {
@@ -136,8 +139,11 @@ pub extern "C" fn malloc(size: usize) -> *mut c_void {
 }
 
 /// Interposed `calloc`.
+///
+/// # Safety
+/// Same contract as the libc function of that name.
 #[unsafe(no_mangle)]
-pub extern "C" fn calloc(n: usize, size: usize) -> *mut c_void {
+pub unsafe extern "C" fn calloc(n: usize, size: usize) -> *mut c_void {
     // SAFETY: forwards the caller's request unchanged to glibc's allocator.
     let p = unsafe { __libc_calloc(n, size) };
     if !p.is_null() {
@@ -147,8 +153,11 @@ pub extern "C" fn calloc(n: usize, size: usize) -> *mut c_void {
 }
 
 /// Interposed `realloc`, counted as one allocation of the new size.
+///
+/// # Safety
+/// Same contract as the libc function of that name.
 #[unsafe(no_mangle)]
-pub extern "C" fn realloc(old: *mut c_void, size: usize) -> *mut c_void {
+pub unsafe extern "C" fn realloc(old: *mut c_void, size: usize) -> *mut c_void {
     // SAFETY: `old` is forwarded unchanged; the caller guarantees it came from this allocator.
     let p = unsafe { __libc_realloc(old, size) };
     if !p.is_null() {
@@ -158,8 +167,11 @@ pub extern "C" fn realloc(old: *mut c_void, size: usize) -> *mut c_void {
 }
 
 /// Interposed `free`; only counts calls.
+///
+/// # Safety
+/// Same contract as the libc function of that name.
 #[unsafe(no_mangle)]
-pub extern "C" fn free(p: *mut c_void) {
+pub unsafe extern "C" fn free(p: *mut c_void) {
     if !p.is_null() {
         FREES.fetch_add(1, Ordering::Relaxed);
     }
