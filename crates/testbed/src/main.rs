@@ -48,8 +48,8 @@ fn spin(mut x: u64, iters: u64) -> u64 {
 }
 
 #[inline(never)]
-fn parse(scale: f64) -> u64 {
-    spin(1, (40_000_000.0 * scale) as u64)
+fn parse(iters: u64) -> u64 {
+    spin(1, iters)
 }
 
 #[inline(never)]
@@ -58,8 +58,8 @@ fn hot_loop(iters: u64) -> u64 {
 }
 
 #[inline(never)]
-fn io_sim(scale: f64) -> u64 {
-    spin(3, (20_000_000.0 * scale) as u64)
+fn io_sim(iters: u64) -> u64 {
+    spin(3, iters)
 }
 
 fn cpu(head: bool, factor: f64) {
@@ -69,10 +69,10 @@ fn cpu(head: bool, factor: f64) {
     } else {
         1.0
     };
-    black_box(parse(scale));
+    black_box(parse((40_000_000.0 * scale) as u64));
     let iters = (150_000_000.0 * factor * scale * slowdown) as u64;
     black_box(hot_loop(iters));
-    black_box(io_sim(scale));
+    black_box(io_sim((20_000_000.0 * scale) as u64));
 }
 
 /// Exported so the allocation shim can resolve its name (see build.rs).
@@ -115,10 +115,10 @@ fn alloc(head: bool) {
 
 /// A fixed amount of work with one function that does `pct` percent more in head.
 fn ir(head: bool, pct: f64, scale: u64) {
-    black_box(parse(scale));
+    black_box(parse(40_000_000 * scale / 10));
     let hot = 4_000_000.0 * scale as f64 * if head { 1.0 + pct / 100.0 } else { 1.0 };
     black_box(hot_loop(hot as u64));
-    black_box(io_sim(scale / 2 + 1));
+    black_box(io_sim(20_000_000 * (scale / 2 + 1) / 10));
 }
 
 #[inline(never)]
