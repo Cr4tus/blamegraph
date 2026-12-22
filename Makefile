@@ -2,7 +2,7 @@
 IMAGE := blamegraph-e2e
 CONTAINER := blamegraph-e2e-run
 
-.PHONY: check test e2e e2e-clean bench
+.PHONY: check test image e2e linux-check e2e-clean bench
 
 check:
 	cargo fmt --all -- --check
@@ -13,13 +13,28 @@ check:
 test:
 	cargo test --workspace --all-features
 
-e2e:
+# The source is mounted read-only; build output and the cargo registry use named volumes.
+RUN := podman run --rm --name $(CONTAINER) --security-opt seccomp=unconfined \
+	--security-opt label=disable --userns=keep-id:uid=1000,gid=1000 \
+	-v "$(CURDIR)":/src:ro -v $(IMAGE)-target:/target -v $(IMAGE)-cargo:/home/bg/.cargo
+
+image:
 	podman build -t $(IMAGE) -f Containerfile .
-	podman run --rm --name $(CONTAINER) --privileged $(IMAGE)
+
+e2e: image
+	$(RUN) $(IMAGE)
+
+# Runs fmt, clippy and the tests on Linux, then checks the declared minimum Rust version.
+linux-check: image
+	$(RUN) $(IMAGE) sh -ec 'cargo fmt --all -- --check; \
+	  cargo clippy --locked --workspace --all-targets --all-features -- -D warnings; \
+	  cargo test --locked --workspace --all-features; \
+	  cargo +1.88.0 check --locked --workspace --all-targets'
 
 e2e-clean:
 	-podman rm -f $(CONTAINER)
 	-podman rmi $(IMAGE)
+	-podman volume rm $(IMAGE)-target $(IMAGE)-cargo
 
 bench:
 	cargo bench -p blamegraph-core
