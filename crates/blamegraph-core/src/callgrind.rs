@@ -54,6 +54,18 @@ impl Names {
     }
 }
 
+/// Normalises a function name and drops the `'2` suffix callgrind adds to the members of a
+/// recursion cycle.
+fn clean(name: &str) -> String {
+    let base = match name.rfind('\'') {
+        Some(i) if name[i + 1..].chars().all(|c| c.is_ascii_digit()) && i + 1 < name.len() => {
+            &name[..i]
+        }
+        _ => name,
+    };
+    normalize_symbol(base)
+}
+
 /// Parses a `callgrind.out` file into per-function instruction counts.
 ///
 /// Direct recursion is handled (a function's calls to itself are not added to its inclusive
@@ -88,12 +100,12 @@ pub fn parse_callgrind(text: &str) -> Result<InstrProfile, Error> {
             continue;
         }
         if let Some(v) = line.strip_prefix("fn=") {
-            current = Some(normalize_symbol(&names.resolve(v, n)?));
+            current = Some(clean(&names.resolve(v, n)?));
             in_call = false;
             continue;
         }
         if let Some(v) = line.strip_prefix("cfn=") {
-            callee = Some(normalize_symbol(&names.resolve(v, n)?));
+            callee = Some(clean(&names.resolve(v, n)?));
             continue;
         }
         if line.starts_with("calls=") {
@@ -206,6 +218,14 @@ calls=1 30
             "events: Ir\nfn=(1) app::run::h0123456789abcdef\n1 5\nfn=(2) other\n1 1\nfn=(1)\n2 6\n";
         let p = parse_callgrind(t).unwrap();
         assert_eq!(p.self_ir["app::run"], 11.0);
+    }
+
+    #[test]
+    fn drops_cycle_suffixes() {
+        let t = "events: Ir\nfn=(1) f'2\n1 5\nfn=(2) g\n1 1\nfn=(1)\n2 6\n";
+        let p = parse_callgrind(t).unwrap();
+        assert_eq!(p.self_ir["f"], 11.0);
+        assert!(!p.self_ir.contains_key("f'2"));
     }
 
     #[test]
