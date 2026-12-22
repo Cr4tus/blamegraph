@@ -1,0 +1,29 @@
+---
+source: crates/blamegraph-core/src/report.rs
+expression: "markdown(&sample_verdict(), 10, Some(\"https://example.invalid/diff.svg\"))"
+---
+<!-- blamegraph -->
+### blamegraph: REGRESSION
+
+Regression: 4 metric(s) got significantly worse.
+
+**Likely culprits**
+
+| Function | Metric | Base | Head | Change | Share of shift | Changed files |
+|---|---|---:|---:|---:|---:|---|
+| `hot_loop` | CPU (self) | 1.988 s | 2.800 s | +814.0 ms (+41.0%) | 100% | `src/hot.rs` |
+
+![Differential flamegraph](https://example.invalid/diff.svg)
+
+<details><summary>All confirmed changes</summary>
+
+| Function | Metric | Base median | Head median | Shift (CI) | q-value | Verdict |
+|---|---|---:|---:|---:|---:|---|
+| `hot_loop` | CPU (self) | 1.988 s | 2.800 s | +814.0 ms [+772.5 ms, +858.0 ms] | 0.0000 | regressed |
+| `hot_loop` | CPU (inclusive) | 1.988 s | 2.800 s | +814.0 ms [+772.0 ms, +859.0 ms] | 0.0000 | regressed |
+| `main` | CPU (inclusive) | 3.496 s | 4.293 s | +810.5 ms [+762.0 ms, +858.0 ms] | 0.0000 | regressed (callee-driven) |
+| `<process>` | wall time | 3.496 s | 4.294 s | +810.4 ms [+762.3 ms, +858.4 ms] | 0.0000 | regressed |
+
+</details>
+
+<sub>10 base and 10 head runs, interleaved. 4 of 8 metrics passed the practical threshold and were tested; 0 of those looked large but were not statistically distinguishable from noise. Mann-Whitney U with Benjamini-Hochberg at FDR 0.05, 95% bootstrap interval, seed 1. Wall-time CV 1.2% base, 1.4% head.</sub>
