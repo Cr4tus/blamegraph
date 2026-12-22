@@ -18,8 +18,15 @@ fn enabled() -> bool {
     true
 }
 
+/// The release build directory. `CARGO_TARGET_DIR` is honoured so a container can keep its
+/// build output apart from a host `target` directory that holds binaries for another OS.
 fn target_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/release")
+    std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(
+            || Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target"),
+            PathBuf::from,
+        )
+        .join("release")
 }
 
 fn testbed() -> PathBuf {
