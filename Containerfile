@@ -4,7 +4,7 @@
 FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends linux-perf gcc git \
+ && apt-get install -y --no-install-recommends linux-perf gcc g++ make cmake golang-go git \
  && rm -rf /var/lib/apt/lists/* \
  && rustup toolchain install stable --profile minimal --component rustfmt --component clippy \
  && rustup default stable \
@@ -25,5 +25,6 @@ ENV CARGO_HOME=/home/bg/.cargo CARGO_TARGET_DIR=/target BLAMEGRAPH_E2E=1 \
 # sampling only (blamegraph falls back to it and says so).
 CMD ["sh", "-ec", "\
 cargo build --release --locked -p blamegraph -p testbed -p blamegraph-shim; \
-cargo test --release --locked -p blamegraph --test real_perf -- --test-threads=1; \
-for d in c rust; do bash examples/$d/demo.sh; done"]
+cargo test --release --locked -p blamegraph --test real_perf --test ref_flow -- --test-threads=1; \
+for d in c rust; do bash examples/$d/demo.sh; done; \
+bash examples/recipes/run.sh"]
