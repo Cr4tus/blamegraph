@@ -53,8 +53,8 @@ pub fn has_fp_prologue(arch: &str, code: &[u8]) -> bool {
             .windows(4)
             .take(13)
             .any(|w| w == [0x55, 0x48, 0x89, 0xe5] || w == [0x55, 0x48, 0x8b, 0xec]),
-        "aarch64" => code.chunks_exact(4).take(8).any(|c| {
-            let w = u32::from_le_bytes([c[0], c[1], c[2], c[3]]);
+        "aarch64" => code.as_chunks::<4>().0.iter().take(8).any(|c| {
+            let w = u32::from_le_bytes(*c);
             // add x29, sp, #imm
             w & 0xffc0_03ff == 0x9100_03fd
         }),
