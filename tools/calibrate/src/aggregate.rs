@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use crate::binom::clopper_pearson;
 use crate::model::{Kind, Probe, Trial, families_for, family_of};
 
+/// Label of the summary over all runner types.
+pub const POOLED: &str = "all runners (pooled)";
+
 /// Confidence level of every interval in the report.
 pub const CONFIDENCE: f64 = 0.95;
 
@@ -335,7 +338,7 @@ pub fn aggregate(trials: &[Trial], probes: &[Probe]) -> Report {
         .collect();
     labels.sort_unstable();
     labels.dedup();
-    let runners = labels
+    let mut runners: Vec<RunnerSummary> = labels
         .into_iter()
         .map(|l| {
             let ts: Vec<&Trial> = trials.iter().filter(|t| t.runner == l).collect();
@@ -343,6 +346,12 @@ pub fn aggregate(trials: &[Trial], probes: &[Probe]) -> Report {
             summarize(l, &ts, &ps)
         })
         .collect();
+    // Pooled view: individual runner types have few trials per cell, the pool has more.
+    if runners.len() > 1 {
+        let all: Vec<&Trial> = trials.iter().collect();
+        let ps: Vec<&Probe> = probes.iter().collect();
+        runners.push(summarize(POOLED, &all, &ps));
+    }
     Report {
         runners,
         total_trials: trials.len(),
@@ -515,6 +524,14 @@ pub(crate) mod tests {
         assert_eq!(rep.runners[0].runner, "a");
         assert_eq!(rep.runners[0].false_positive.k, 1);
         assert_eq!(rep.runners[1].false_positive.k, 0);
+        assert_eq!(rep.runners[2].runner, POOLED);
+        assert_eq!(
+            (
+                rep.runners[2].false_positive.k,
+                rep.runners[2].false_positive.n
+            ),
+            (1, 2)
+        );
     }
 
     #[test]

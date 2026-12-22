@@ -10,10 +10,10 @@ on:
     inputs:
       aa_minutes:
         description: Minutes per runner spent on A/A comparisons
-        default: "12"
+        default: "15"
       power_minutes:
         description: Minutes per runner spent on the injected-regression sweep
-        default: "5"
+        default: "10"
   schedule:
     - cron: "17 4 5 * *"
 
@@ -32,13 +32,15 @@ env:
 
 jobs:
   measure:
-    name: measure (${{ matrix.runner }})
+    name: measure (${{ matrix.runner }}, ${{ matrix.shard }})
     strategy:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-22.04]
+        # Two separate VMs per runner type: more samples and a view of between-VM noise.
+        shard: [1, 2]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +62,7 @@ jobs:
       - name: Probe the runner
         env:
           RUNNER_LABEL: ${{ matrix.runner }}
-          JOB_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.runner }}
+          JOB_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.runner }}-${{ matrix.shard }}
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           target/release/calibrate probe --runner "$RUNNER_LABEL" --job "$JOB_ID" --out "$RUNNER_TEMP/out/probe.json"
@@ -68,21 +70,24 @@ jobs:
       - name: Run A/A comparisons and the power sweep
         env:
           RUNNER_LABEL: ${{ matrix.runner }}
-          JOB_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.runner }}
-          AA_MINUTES: ${{ inputs.aa_minutes || '12' }}
-          POWER_MINUTES: ${{ inputs.power_minutes || '5' }}
+          JOB_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.runner }}-${{ matrix.shard }}
+          AA_MINUTES: ${{ inputs.aa_minutes || '15' }}
+          POWER_MINUTES: ${{ inputs.power_minutes || '10' }}
         run: |
+          # The lock scenario needs the futex tracepoint; skip it where the probe says it is missing.
+          LOCK=""
+          if grep -A1 'sys_enter_futex' "$RUNNER_TEMP/out/probe.json" | grep -q '"ok": true'; then LOCK="--lock"; fi
           target/release/calibrate run \
             --blamegraph target/release/blamegraph \
             --testbed target/release/testbed \
             --shim target/release/libblamegraph_shim.so \
             --runner "$RUNNER_LABEL" --job "$JOB_ID" \
             --aa-minutes "$AA_MINUTES" --power-minutes "$POWER_MINUTES" \
-            --lock --out "$RUNNER_TEMP/out"
+            $LOCK --out "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: calibration-${{ matrix.runner }}
+          name: calibration-${{ matrix.runner }}-${{ matrix.shard }}
           path: |
             ${{ runner.temp }}/out/trials.jsonl
             ${{ runner.temp }}/out/probe.json
