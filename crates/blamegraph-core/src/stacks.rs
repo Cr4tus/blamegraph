@@ -33,6 +33,24 @@ const ROOT_NAMES: &[&str] = &[
 /// glibc.
 const ROOT_PREFIXES: &[&str] = &["std::rt::", "std::sys::", "__libc_start", "_dl_"];
 
+/// Bottom frames of the main thread. A stack that ends here must also contain `main`: when
+/// frame pointers are missing the walk often jumps over the program's own frames and lands
+/// in `__libc_start_main` and `_start` with `main`, and everything below it, lost.
+const PROCESS_ROOTS: &[&str] = &["_start", "_dl_start", "_dl_start_user", "__start"];
+
+fn is_process_root(name: &str) -> bool {
+    PROCESS_ROOTS.contains(&name) || name.starts_with("__libc_start")
+}
+
+/// Whether a stack, listed from the outermost frame to the innermost, looks complete.
+pub fn is_complete(frames: &[&str]) -> bool {
+    match frames.first() {
+        Some(root) if is_process_root(root) => frames.contains(&"main"),
+        Some(root) => is_root_frame(root),
+        None => false,
+    }
+}
+
 /// Whether a bottom frame looks like a real program or thread entry point.
 pub fn is_root_frame(name: &str) -> bool {
     ROOT_NAMES.contains(&name)
@@ -88,7 +106,7 @@ pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
         unknown_frames += w * parts.iter().filter(|p| **p == "[unknown]").count() as u64;
         let shallow = parts.len() == 1;
         let leaf_unknown = parts.last() == Some(&"[unknown]");
-        let cut = !is_root_frame(parts[0]);
+        let cut = !is_complete(&parts);
         d1 += u64::from(shallow) * w;
         unk_leaf += u64::from(leaf_unknown) * w;
         trunc += u64::from(cut) * w;
@@ -295,6 +313,18 @@ mod tests {
         v.status = Status::Regression;
         apply_quality(&mut v, q("hot 100\n"), &QualityConfig::default());
         assert_eq!(v.status, Status::Regression);
+    }
+
+    #[test]
+    fn a_walk_that_skips_main_is_truncated() {
+        // Real shape from a build without frame pointers: the frames between `stage_b` and
+        // `__libc_start_main` are missing, but the stack still ends in `_start`.
+        let r = q("_start;__libc_start_main@@GLIBC_2.34;stage_b;hot 100\n");
+        assert_eq!(r.grade, Grade::Poor);
+        assert!((r.truncated_share - 1.0).abs() < 1e-9);
+        assert!(is_complete(&["_start", "__libc_start_main", "main", "run"]));
+        assert!(is_complete(&["start_thread", "worker"]));
+        assert!(!is_complete(&[]));
     }
 
     #[test]

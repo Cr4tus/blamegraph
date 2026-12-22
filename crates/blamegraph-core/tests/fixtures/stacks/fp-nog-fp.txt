@@ -1,0 +1,300 @@
+sb-fp-nog    47  1121.047995:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.048996:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.049997:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.050998:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.051999:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.053006:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.054001:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.055002:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.056003:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.057004:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.058005:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.059006:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.060007:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.061008:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.062009:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.063010:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.064011:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.065012:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.066013:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.067014:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.068015:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.069016:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.070017:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.071020:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.072019:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.073020:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.074021:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.075024:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.076023:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+
+sb-fp-nog    47  1121.077024:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-nog)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-nog)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-nog)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-nog)
+	             620 main+0x20 (/tmp/cap/sb-fp-nog)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-nog)
+

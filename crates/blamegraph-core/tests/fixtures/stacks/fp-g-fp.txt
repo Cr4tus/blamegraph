@@ -1,0 +1,300 @@
+sb-fp-g    22  1120.321609:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.322610:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.323611:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.324612:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.325613:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.326614:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.327615:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.328616:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.329617:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.330618:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.331619:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.332620:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.333621:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.334622:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.335623:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.336624:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.337625:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.338626:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.339627:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.340628:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.341629:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.342630:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.343631:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.344632:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.345633:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.346634:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.347635:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.348636:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.349637:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
+sb-fp-g    22  1120.350638:    1001001 cpu-clock:u: 
+	             790 hot+0x30 (/tmp/cap/sb-fp-g)
+	             7af stage_b+0xb (/tmp/cap/sb-fp-g)
+	             7d0 stage_a+0x10 (/tmp/cap/sb-fp-g)
+	             7f0 run+0x10 (/tmp/cap/sb-fp-g)
+	             620 main+0x20 (/tmp/cap/sb-fp-g)
+	           27744 __libc_start_call_main+0x74 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	           27818 __libc_start_main@@GLIBC_2.34+0x98 (/usr/lib/aarch64-linux-gnu/libc.so.6)
+	             670 _start+0x30 (/tmp/cap/sb-fp-g)
+
