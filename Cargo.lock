@@ -163,12 +163,20 @@ dependencies = [
  "clap",
  "ctrlc",
  "inferno",
+ "miniz_oxide",
  "predicates",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror",
  "toml",
+]
+
+[[package]]
+name = "blamegraph-alloc"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
 ]
 
 [[package]]
@@ -189,6 +197,10 @@ dependencies = [
 [[package]]
 name = "blamegraph-shim"
 version = "0.1.0"
+dependencies = [
+ "blamegraph-alloc",
+ "tempfile",
+]
 
 [[package]]
 name = "block2"

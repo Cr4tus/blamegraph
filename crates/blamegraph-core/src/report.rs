@@ -72,6 +72,12 @@ pub fn markdown(v: &Verdict, max_rows: usize, image_url: Option<&str>) -> String
     for w in &v.warnings {
         s.push_str(&format!("> **Warning:** {w}\n\n"));
     }
+    if !v.notes.is_empty() {
+        for n in &v.notes {
+            s.push_str(&format!("> **Note:** {}\n", n.replace(['\n', '\r'], " ")));
+        }
+        s.push('\n');
+    }
 
     if !v.culprits.is_empty() {
         s.push_str("**Likely culprits**\n\n");
@@ -261,6 +267,22 @@ mod tests {
         let mut v = analyze(&mk(1, &base), &mk(2, &head), &Config::default());
         v.culprits[0].files = vec!["src/hot.rs".into()];
         v
+    }
+
+    #[test]
+    fn notes_are_rendered_and_old_verdicts_without_notes_still_load() {
+        let mut v = sample_verdict();
+        assert!(!markdown(&v, 10, None).contains("Note:"));
+        v.notes = vec!["allocation metric unavailable: Go | runtime".into()];
+        let md = markdown(&v, 10, None);
+        assert!(
+            md.contains("> **Note:** allocation metric unavailable: Go | runtime\n"),
+            "{md}"
+        );
+        let mut json: serde_json::Value = serde_json::from_str(&json(&v)).unwrap();
+        json.as_object_mut().unwrap().remove("notes");
+        let back: Verdict = serde_json::from_value(json).unwrap();
+        assert!(back.notes.is_empty());
     }
 
     #[test]

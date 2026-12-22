@@ -1,21 +1,26 @@
 //! `blamegraph` command-line entry point.
 
+mod alloc_run;
+mod alloc_support;
 mod build;
 mod callgraph;
 mod cli;
 mod collect;
 mod commands;
 mod doctor;
+mod elf;
 mod elfcheck;
 mod error;
 mod output;
 mod pipeline;
+mod pprof;
+mod precise;
 mod refflow;
 mod refs;
-mod precise;
 mod runner;
 mod store;
 mod svgdiff;
+mod symbolize;
 
 use clap::Parser;
 

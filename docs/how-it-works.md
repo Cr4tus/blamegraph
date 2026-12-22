@@ -24,9 +24,44 @@ For each run of each version, in the order base, head, base, head, ...:
   Symbol offsets and Rust hash suffixes are removed so that the same function in two builds
   has the same name. Wall time is the duration of the whole `perf record` invocation, which
   is the same overhead for both versions.
-* **Allocations.** A second execution runs with `LD_PRELOAD=libblamegraph_shim.so`. The shim
-  counts `malloc`, `calloc` and `realloc` calls and bytes by call stack and writes the report
-  at exit (`BLAMEGRAPH_ALLOC_OUT`). Allocations are attributed to the caller of `malloc`.
+* **Allocations.** A second execution measures allocations. First the program's executable
+  is inspected (`crates/blamegraph/src/alloc_support.rs`, with a small ELF reader in
+  `elf.rs`). Go binaries, statically linked programs, musl programs and programs that embed
+  their own allocator are recognised from their sections, interpreter, `DT_NEEDED` entries and
+  symbols; the result is a warning of the form `allocation metric unavailable: <reason>. Fix:
+  <how>`, which is also stored in the verdict (`notes`) and the Markdown report. The metric is
+  then left out instead of recorded as zeros. Otherwise there are three sources, in order:
+  1. `--alloc-profile FILE`: the program writes a profile to `FILE` (its path is in
+     `BLAMEGRAPH_ALLOC_PROFILE`) and blamegraph reads it. pprof `profile.proto` (gzip or raw;
+     Go's `allocs` profile) and the shim's text format are accepted. The protobuf and the
+     gzip container are decoded by hand in `pprof.rs`; only raw deflate comes from
+     `miniz_oxide`. Sample types `alloc_objects` and `alloc_space` are used; a CPU profile is
+     rejected with a message.
+  2. A program that contains `blamegraph-alloc` (or the C file) is recognised by a marker
+     string and run without the shim. It records itself, activated by
+     `BLAMEGRAPH_ALLOC_OUT`.
+  3. `LD_PRELOAD=libblamegraph_shim.so`. The shim counts allocations and bytes by call stack
+     in a lock-free table (`blamegraph-alloc`'s `StackTable`: open addressing, entries are
+     claimed with one compare-and-swap and never removed) and appends the report at exit.
+     A thread-local flag stops the shim from recording its own allocations (the unwinder,
+     `dlsym`). Hooks: `malloc`, `calloc`, `realloc`, `reallocarray`, `posix_memalign`,
+     `aligned_alloc`, `memalign`, `valloc`, `pvalloc`, and, resolved lazily with
+     `dlsym(RTLD_NEXT)`, the prefixed entry points of jemalloc (`je_*`, `_rjem_*`, including
+     `mallocx`, `rallocx`, `sdallocx`), mimalloc (`mi_*`) and tcmalloc (`tc_*`). Every
+     allocation counts once with the requested size; `realloc` counts as one allocation of the
+     new size; failed calls and `realloc(p, 0)` are not counted; `free` is only counted, in a
+     `# frees` line. `malloc_usable_size` is not hooked because it changes no accounting, and
+     `mmap` is not hooked because large `malloc` calls already pass through `malloc` while a
+     direct `mmap` is not an allocator call. A forked child clears the table it inherited
+     (`pthread_atfork`) so counts are not reported twice; each process appends its own report,
+     and identical stacks are summed when blamegraph reads the file.
+
+  Frames the recorders cannot name are written as `module+0xoffset`. blamegraph resolves those
+  with the executable's symbol table (`symbolize.rs`), demangles Rust symbols (legacy
+  `_ZN...E` without the build-specific hash, and simple v0 paths; v0 paths with generic
+  arguments stay mangled) so that function names agree between two builds, and drops the
+  allocator glue (`__rust_alloc`, `blamegraph_alloc::...`) from the leaf end of every stack.
+  Allocations are attributed to the caller of the allocator.
 * **Lock contention.** A third execution records `syscalls:sys_enter_futex` with call stacks.
   Kernel frames, libc and the standard library's frames are dropped so that events are
   attributed to the application function that took the lock. The count includes futex wake
@@ -134,6 +169,7 @@ conversion but was not run against a real PMU.
 | `blamegraph-core` | Statistics, data model, configuration, perf-script and folded-stack parsing, report rendering. No I/O. |
 | `blamegraph` | The command-line tool: running processes, result directories, flamegraph SVG. |
 | `blamegraph-shim` | The `LD_PRELOAD` allocation counter. Not published to crates.io. |
+| `blamegraph-alloc` | A `#[global_allocator]` wrapper that records allocations for static and musl Rust programs, plus a C file for static C and C++ programs. |
 | `testbed` | Programs with injected regressions for the integration tests. Not published. |
 
 ## Performance of blamegraph itself

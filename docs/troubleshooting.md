@@ -12,7 +12,8 @@
 | Callgrind runs take very long | Callgrind is 20 to 50 times slower than native. Use a short workload (a few hundred million instructions) and 3 runs per side. |
 | Result is INCONCLUSIVE (exit 4) | Fewer than `min_runs` runs, or wall-time variation above `max_cv`. Use more runs, a quieter machine, or a longer-running workload. Do not just raise `max_cv` without checking A/A noise. |
 | Alloc metric fails: shim | Pass `--shim` or set `BLAMEGRAPH_SHIM` to `libblamegraph_shim.so` from the release archive. The shim needs glibc and a dynamically linked program. |
-| Alloc frames look like `app+0x1a2b` | glibc's `backtrace_symbols` only knows exported symbols. Link with `-rdynamic` to export function names. |
+| `allocation metric unavailable` or `partial` | The message names the reason and the fix. Static, musl and Go programs, and programs with their own allocator, need `blamegraph-alloc`, the C file or `--alloc-profile`; see "Allocation support" in the README. |
+| Alloc frames look like `app+0x1a2b` | blamegraph resolves these from the executable's symbol table, so the binary must not be stripped. (Frames inside shared libraries, such as libc, keep the `lib+0xoffset` form.) |
 | Lock metric skipped | The `syscalls:sys_enter_futex` tracepoint needs root or `perf_event_paranoid=-1` and a mounted tracefs. Rootless containers and virtual machines often cannot mount tracefs. The run continues without that metric. |
 | Mapping to changed files says n/a | Pass `--git-base` and `--git-head`, and run inside the repository. The match is by function name in the diff and file name; renamed or generated code may not match. |
 | Different results on every run of `compare` | They should be identical. The bootstrap is seeded (`--seed`, default 1). If results differ, the inputs differ. |

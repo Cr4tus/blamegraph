@@ -220,6 +220,12 @@ pub fn read_side(dir: &Path, role: Side, fallback: bool) -> Result<Vec<RunData>,
     )))
 }
 
+/// Reads `meta.json` if it exists and parses.
+pub fn read_meta(dir: &Path) -> Option<Meta> {
+    let text = fs::read_to_string(dir.join("meta.json")).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
 /// Writes `meta.json`.
 pub fn write_meta(out: &Path, meta: &Meta) -> Result<(), CliError> {
     fs::create_dir_all(out).map_err(|e| io_error("create", out, &e))?;

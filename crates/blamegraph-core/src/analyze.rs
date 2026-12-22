@@ -166,6 +166,10 @@ pub struct Verdict {
     /// Call-stack quality of the CPU samples, when it was checked.
     #[serde(default)]
     pub stack_quality: Option<crate::stacks::StackQuality>,
+    /// Limits of this result that the reader should know about, for example a metric that
+    /// could not be measured for this program.
+    #[serde(default)]
+    pub notes: Vec<String>,
 }
 
 fn fnv1a(s: &str) -> u64 {
@@ -462,6 +466,7 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
         deterministic,
         warnings: Vec::new(),
         stack_quality: None,
+        notes: Vec::new(),
     }
 }
 

@@ -93,7 +93,8 @@ The baseline directory may be a result directory (its `head` runs are used when 
 |---|---|
 | `BLAMEGRAPH_SHIM` | Path to `libblamegraph_shim.so`. Also searched next to the executable. |
 | `BLAMEGRAPH_LATENCY_FILE` | Set by blamegraph for the profiled program; write latencies there. |
-| `BLAMEGRAPH_ALLOC_OUT` | Set by blamegraph for the shim. |
+| `BLAMEGRAPH_ALLOC_OUT` | Set by blamegraph for the shim and for programs using `blamegraph-alloc`; the report is appended to this file. |
+| `BLAMEGRAPH_ALLOC_PROFILE` | Set by blamegraph with `--alloc-profile FILE`; the program writes its allocation profile to this path. |
 | `NO_COLOR` | Disables coloured output. |
 
 ## Exit codes

@@ -140,6 +140,33 @@ checksum is computed twice), show the gate failing and naming `checksum`, then c
 show it passing. They need Linux and perf. `make e2e` runs both in a container, where each
 reports the regression in `checksum` and then passes on the fix.
 
+## Allocation support
+
+How the allocation metric (`--metrics alloc`) reaches each kind of program. "Tested" means a
+test in this repository ran it on Debian 12 (aarch64, in the Podman image from the
+`Containerfile`).
+
+| Program | How allocations are measured | Status |
+|---|---|---|
+| C, C++ or Rust, dynamic glibc, default `malloc` | `LD_PRELOAD` shim (`libblamegraph_shim.so`) hooking `malloc`, `calloc`, `realloc`, `reallocarray`, `posix_memalign`, `aligned_alloc`, `memalign`, `valloc`, `pvalloc` | Tested (C programs for every hook, threads, `fork`, `exec`; the testbed end to end) |
+| Dynamic glibc program linked against shared jemalloc or tcmalloc | The shim, loaded first, takes over `malloc`; counts are requested sizes | Tested with Debian's `libjemalloc` and `libtcmalloc_minimal` |
+| Dynamic program calling prefixed entry points (`je_*`, `_rjem_*`, `mi_*`, `tc_*`, `mallocx`) | The shim hooks them and forwards to the real library | Tested with a stand-in library that exports those names, not with real prefixed builds |
+| Dynamic glibc program with jemalloc, mimalloc or its own `malloc` linked in statically | Not interceptable. blamegraph reports the metric as partial | Detection tested with a real statically linked jemalloc |
+| Static glibc or musl program (C, C++) | Link `crates/blamegraph-alloc/c/blamegraph_alloc.c` with `-Wl,--wrap=...` (flags in the file header) | Tested for static glibc and dynamic glibc. With Debian's `musl-gcc` the file does not link (gcc's unwinder needs a glibc symbol), so musl C programs are not covered |
+| Rust, static (musl or `+crt-static`), any allocator | `blamegraph-alloc`: `#[global_allocator] static A: BlamegraphAlloc<System> = ...` (generic over the wrapped allocator) | Tested for musl static and glibc dynamic with `System`. Not tested with a real jemalloc or mimalloc crate |
+| Dynamic musl program | Not supported by the shim. Use `blamegraph-alloc` (Rust) or an allocation profile | Detection tested on a synthetic ELF |
+| Go | `--alloc-profile FILE`: the program writes a pprof `allocs` profile | Parser tested on real profiles written by Go 1.27; detection tested on a real Go binary; the end-to-end test uses a script that writes those profiles |
+| Anything else (Java, Python, ...) | `--alloc-profile FILE` with a pprof file, or the `stack count bytes` text the shim writes | Format tested; no runtime-specific integration |
+
+When a program is not covered, `blamegraph` prints `allocation metric unavailable: <reason>.
+Fix: <how>` (or `partial`), stores the same text in `verdict.json` under `notes` and in the
+Markdown report, and leaves the metric out instead of reporting zeros.
+
+Overhead, measured once on an aarch64 Linux VM (one thread, `malloc` and `free` of 64 bytes at
+call depth 8, best of three): 19 ns plain, about 3.4 microseconds with the shim; for
+`blamegraph-alloc` 112 ns with `BLAMEGRAPH_ALLOC_OUT` unset and about 6.4 microseconds
+recording. The cost is the stack unwinder. Your numbers will differ.
+
 ## Limitations
 
 * **Noise.** Shared CI runners are noisy. Use a dedicated runner for a gate people rely on,
@@ -160,8 +187,12 @@ reports the regression in `checksum` and then passes on the fix.
   deterministically (valgrind, 20 to 50 times slower) and found them with 3 runs; see
   [docs/how-it-works.md](docs/how-it-works.md#deterministic-mode-callgrind). The perf
   hardware-counter source is untested on real hardware.
-* **Allocations.** glibc and dynamically linked programs only; `posix_memalign` is not hooked;
-  names need `-rdynamic`. eBPF-based collection is not implemented (roadmap).
+* **Allocations.** The shim only sees dynamically linked glibc programs. Other programs need
+  the recorder crate or an allocation profile; see the support matrix below. blamegraph
+  inspects the program first and says in the verdict when the metric is unavailable or
+  partial. Recording costs about 3 to 6 microseconds per allocation (measured below), so a
+  program that allocates tens of millions of times takes a while in the allocation run.
+  eBPF-based collection is not implemented (roadmap).
 * **Lock contention.** It counts `futex` system calls attributed to the application frame,
   which approximates contention but is not wait time.
 * **Interleaving** cancels slow drift, not noise that lasts longer than one run.

@@ -141,6 +141,7 @@ fn plan_for<'a>(
         cfg,
         out: a.out.clone(),
         shim,
+        alloc_profile: a.alloc_profile.clone(),
     })
 }
 

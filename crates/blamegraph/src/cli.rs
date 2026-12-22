@@ -85,6 +85,11 @@ pub struct RunArgs {
     /// Path to libblamegraph_shim.so, needed for the alloc metric.
     #[arg(long, env = "BLAMEGRAPH_SHIM", value_name = "PATH")]
     pub shim: Option<PathBuf>,
+    /// Allocation profile that the command writes on every run (pprof or the shim's text
+    /// format), used for the alloc metric instead of the shim. For programs the shim cannot
+    /// see, such as Go.
+    #[arg(long, env = "BLAMEGRAPH_ALLOC_PROFILE", value_name = "FILE")]
+    pub alloc_profile: Option<PathBuf>,
     /// Configuration file (default: ./blamegraph.toml if present).
     #[arg(long, short = 'c', value_name = "FILE")]
     pub config: Option<PathBuf>,
