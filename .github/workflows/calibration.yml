@@ -4,8 +4,6 @@ name: Calibration
 # Manual or monthly only: it uses a few hours of runner time and must never gate a pull request.
 # Method and results: docs/calibration.md.
 on:
-  push:
-    branches: [chore/calibration]
   workflow_dispatch:
     inputs:
       aa_minutes:
