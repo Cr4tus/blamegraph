@@ -10,7 +10,7 @@ authors.workspace = true
 readme = "README.md"
 keywords = ["performance", "regression", "statistics", "profiling", "ci"]
 categories = ["development-tools::profiling", "algorithms"]
-include = ["src/**", "README.md", "../../LICENSE"]
+include = ["src/**", "tests/**", "benches/**", "README.md", "LICENSE"]
 
 [lints]
 workspace = true

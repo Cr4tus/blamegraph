@@ -1,0 +1,479 @@
+//! Collecting one run of one command. The `perf` subprocess lives behind [`Collector`] so
+//! that everything above it can be tested with canned data.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::Instant;
+
+use blamegraph_core::config::RunConfig;
+use blamegraph_core::folded::Folded;
+use blamegraph_core::model::{RunData, parse_latencies};
+use blamegraph_core::perfscript::{ScriptOptions, parse_perf_script};
+
+use crate::error::{CliError, io_error};
+
+/// Environment variable through which a program can write per-operation latencies.
+pub const LATENCY_ENV: &str = "BLAMEGRAPH_LATENCY_FILE";
+/// Environment variable read by the allocation shim: where to write its report.
+pub const ALLOC_ENV: &str = "BLAMEGRAPH_ALLOC_OUT";
+
+/// What to run and what to measure.
+pub struct Request<'a> {
+    /// Program and arguments.
+    pub command: &'a [String],
+    /// Collection settings.
+    pub cfg: &'a RunConfig,
+    /// Path to the allocation shim, if the `alloc` metric is on.
+    pub shim: Option<&'a Path>,
+}
+
+/// One collected run and any non-fatal problems.
+pub struct Collected {
+    /// The data.
+    pub data: RunData,
+    /// Messages about metrics that had to be skipped.
+    pub warnings: Vec<String>,
+}
+
+/// Source of run data.
+pub trait Collector {
+    /// Runs the command once with profiling and returns what was measured.
+    fn collect(&self, req: &Request<'_>) -> Result<Collected, CliError>;
+    /// Runs the command once without measuring, to warm caches.
+    fn warm_up(&self, command: &[String]) -> Result<(), CliError>;
+}
+
+/// Splits a command line into words. Supports single quotes, double quotes and backslash
+/// escapes outside single quotes; no variable expansion.
+pub fn split_command(s: &str) -> Result<Vec<String>, CliError> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut started = false;
+    let mut chars = s.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\'' => {
+                started = true;
+                loop {
+                    match chars.next() {
+                        Some('\'') => break,
+                        Some(ch) => cur.push(ch),
+                        None => {
+                            return Err(CliError::Usage(format!("unterminated quote in `{s}`")));
+                        }
+                    }
+                }
+            }
+            '"' => {
+                started = true;
+                loop {
+                    match chars.next() {
+                        Some('"') => break,
+                        Some('\\') => match chars.next() {
+                            Some(ch) => cur.push(ch),
+                            None => {
+                                return Err(CliError::Usage(format!(
+                                    "trailing backslash in `{s}`"
+                                )));
+                            }
+                        },
+                        Some(ch) => cur.push(ch),
+                        None => {
+                            return Err(CliError::Usage(format!("unterminated quote in `{s}`")));
+                        }
+                    }
+                }
+            }
+            '\\' => {
+                started = true;
+                cur.push(chars.next().unwrap_or('\\'));
+            }
+            c if c.is_whitespace() => {
+                if started {
+                    out.push(std::mem::take(&mut cur));
+                    started = false;
+                }
+            }
+            c => {
+                started = true;
+                cur.push(c);
+            }
+        }
+    }
+    if started {
+        out.push(cur);
+    }
+    if out.is_empty() {
+        return Err(CliError::Usage("the command is empty".into()));
+    }
+    Ok(out)
+}
+
+/// Finds an executable by name, searching `PATH` unless the name contains a slash.
+pub fn find_program(name: &str) -> Option<PathBuf> {
+    if name.contains('/') {
+        let p = PathBuf::from(name);
+        return p.is_file().then_some(p);
+    }
+    let path = std::env::var_os("PATH")?;
+    std::env::split_paths(&path)
+        .map(|d| d.join(name))
+        .find(|p| p.is_file())
+}
+
+/// Turns `perf` stderr into an actionable message, if it indicates a permission problem.
+pub fn classify_perf_error(stderr: &str) -> Option<String> {
+    let s = stderr.to_ascii_lowercase();
+    if s.contains("perf_event_paranoid")
+        || s.contains("permission denied")
+        || s.contains("not permitted")
+        || s.contains("access to performance monitoring")
+    {
+        Some(
+            "perf is not allowed to sample on this machine. Lower the restriction with \
+             `sudo sysctl kernel.perf_event_paranoid=1`, or run in a container with \
+             `--cap-add=PERFMON` (or `--privileged`). See docs/ci-setup.md."
+                .to_owned(),
+        )
+    } else {
+        None
+    }
+}
+
+/// Collector that uses the real `perf` binary.
+pub struct PerfCollector;
+
+fn check_command(command: &[String]) -> Result<(), CliError> {
+    let prog = &command[0];
+    if find_program(prog).is_none() {
+        return Err(CliError::Usage(format!(
+            "command not found: `{prog}`. Give a path or a program on PATH."
+        )));
+    }
+    Ok(())
+}
+
+fn perf(args: &[&str], stdout_piped: bool) -> Result<std::process::Output, CliError> {
+    let mut cmd = Command::new("perf");
+    cmd.args(args).stdin(Stdio::null()).stderr(Stdio::piped());
+    cmd.stdout(if stdout_piped {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    });
+    cmd.output().map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            CliError::Env(
+                "`perf` was not found. Install it (for example `apt install linux-perf` or \
+                 `linux-tools-generic`) and make sure it is on PATH."
+                    .into(),
+            )
+        } else {
+            CliError::Env(format!("cannot start perf: {e}"))
+        }
+    })
+}
+
+impl PerfCollector {
+    fn record(
+        &self,
+        req: &Request<'_>,
+        tmp: &Path,
+        event: &str,
+        env: &[(&str, &Path)],
+        opts: ScriptOptions,
+    ) -> Result<(Folded, f64), CliError> {
+        let data = tmp.join(format!("{}.data", event.replace(':', "_")));
+        let data_s = data.to_string_lossy().into_owned();
+        let hz = req.cfg.sample_hz.to_string();
+        let mut args: Vec<&str> = vec![
+            "record",
+            "-q",
+            "-F",
+            &hz,
+            "-e",
+            event,
+            "--call-graph",
+            &req.cfg.call_graph,
+            "-o",
+            &data_s,
+            "--",
+        ];
+        args.extend(req.command.iter().map(String::as_str));
+        let mut cmd = Command::new("perf");
+        cmd.args(&args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped());
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
+        let start = Instant::now();
+        let out = cmd.output().map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                CliError::Env(
+                    "`perf` was not found. Install linux-perf or linux-tools and put it on PATH."
+                        .into(),
+                )
+            } else {
+                CliError::Env(format!("cannot start perf: {e}"))
+            }
+        })?;
+        let wall = start.elapsed().as_secs_f64();
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        if !out.status.success() || !data.exists() {
+            return Err(CliError::Env(classify_perf_error(&stderr).unwrap_or_else(
+                || format!("perf record failed ({}): {}", out.status, stderr.trim()),
+            )));
+        }
+        let mut sargs = vec!["script", "-i", data_s.as_str()];
+        if !req.cfg.demangle {
+            sargs.push("--no-demangle");
+        }
+        let script = perf(&sargs, true)?;
+        if !script.status.success() {
+            return Err(CliError::Env(format!(
+                "perf script failed: {}",
+                String::from_utf8_lossy(&script.stderr).trim()
+            )));
+        }
+        Ok((
+            parse_perf_script(&String::from_utf8_lossy(&script.stdout), opts),
+            wall,
+        ))
+    }
+
+    fn plain(&self, command: &[String], env: &[(&str, &Path)]) -> Result<f64, CliError> {
+        let mut cmd = Command::new(&command[0]);
+        cmd.args(&command[1..])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped());
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
+        let start = Instant::now();
+        let out = cmd
+            .output()
+            .map_err(|e| CliError::Usage(format!("cannot run `{}`: {e}", command[0])))?;
+        let wall = start.elapsed().as_secs_f64();
+        if !out.status.success() {
+            return Err(CliError::Usage(format!(
+                "`{}` exited with {}: {}",
+                command.join(" "),
+                out.status,
+                String::from_utf8_lossy(&out.stderr).trim()
+            )));
+        }
+        Ok(wall)
+    }
+}
+
+impl Collector for PerfCollector {
+    fn collect(&self, req: &Request<'_>) -> Result<Collected, CliError> {
+        check_command(req.command)?;
+        let tmp = tempdir()?;
+        let mut warnings = Vec::new();
+        let mut data = RunData {
+            sample_hz: f64::from(req.cfg.sample_hz),
+            ..RunData::default()
+        };
+        let latency_file = tmp.join("latency.txt");
+
+        let cpu_opts = ScriptOptions::default();
+        let (cpu, wall) = self.record(
+            req,
+            &tmp,
+            "cpu-clock",
+            &[(LATENCY_ENV, &latency_file)],
+            cpu_opts,
+        )?;
+        if cpu.is_empty() {
+            return Err(CliError::Env(
+                "perf recorded no samples. The program may be too short or exited immediately; \
+                 make it run longer or raise `run.sample_hz`."
+                    .into(),
+            ));
+        }
+        data.wall_secs = wall;
+        data.cpu = Some(cpu);
+
+        if let Ok(text) = std::fs::read_to_string(&latency_file) {
+            data.latencies_ms = Some(parse_latencies(&text).map_err(|e| {
+                CliError::Usage(format!("latency file written by the program: {e}"))
+            })?);
+        }
+
+        if req.cfg.metrics.iter().any(|m| m == "alloc") {
+            let shim = req.shim.ok_or_else(|| {
+                CliError::Env(
+                    "the `alloc` metric needs the allocation shim, libblamegraph_shim.so. \
+                     Pass --shim or set BLAMEGRAPH_SHIM."
+                        .into(),
+                )
+            })?;
+            let out = tmp.join("alloc.txt");
+            let mut cmd = Command::new(&req.command[0]);
+            cmd.args(&req.command[1..])
+                .env("LD_PRELOAD", shim)
+                .env(ALLOC_ENV, &out)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::piped());
+            let o = cmd
+                .output()
+                .map_err(|e| CliError::Usage(format!("cannot run `{}`: {e}", req.command[0])))?;
+            if !o.status.success() {
+                return Err(CliError::Usage(format!(
+                    "`{}` failed under the allocation shim: {}",
+                    req.command.join(" "),
+                    String::from_utf8_lossy(&o.stderr).trim()
+                )));
+            }
+            let text = std::fs::read_to_string(&out).map_err(|_| {
+                CliError::Env(format!(
+                    "the allocation shim wrote no report; is {} a glibc build of the shim and the \
+                     program dynamically linked?",
+                    shim.display()
+                ))
+            })?;
+            let (count, bytes) = parse_alloc_report(&text)?;
+            data.alloc_count = Some(count);
+            data.alloc_bytes = Some(bytes);
+        }
+
+        if req.cfg.metrics.iter().any(|m| m == "lock") {
+            let opts = ScriptOptions {
+                skip_kernel: true,
+                skip_dso_containing: &["libc.so", "libpthread", "ld-linux", "libc-"],
+                ..ScriptOptions::default()
+            };
+            match self.record(req, &tmp, "syscalls:sys_enter_futex", &[], opts) {
+                Ok((lock, _)) => data.lock = Some(lock),
+                Err(e) => warnings.push(format!(
+                    "lock contention skipped: {e} (the futex tracepoint needs root or \
+                     perf_event_paranoid <= -1, and tracefs)."
+                )),
+            }
+        }
+
+        if req.cfg.metrics.iter().any(|m| m == "latency") && data.latencies_ms.is_none() {
+            let mut v = Vec::with_capacity(req.cfg.latency_iterations);
+            for _ in 0..req.cfg.latency_iterations {
+                v.push(self.plain(req.command, &[])? * 1000.0);
+            }
+            data.latencies_ms = Some(v);
+        }
+        let _ = std::fs::remove_dir_all(&tmp);
+        Ok(Collected { data, warnings })
+    }
+
+    fn warm_up(&self, command: &[String]) -> Result<(), CliError> {
+        check_command(command)?;
+        self.plain(command, &[]).map(|_| ())
+    }
+}
+
+/// Parses the shim report: `stack count bytes` per line.
+pub fn parse_alloc_report(text: &str) -> Result<(Folded, Folded), CliError> {
+    let (mut count, mut bytes) = (Folded::new(), Folded::new());
+    for (i, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let bad = || {
+            CliError::Usage(format!(
+                "allocation report line {}: expected `stack count bytes`",
+                i + 1
+            ))
+        };
+        let (rest, b) = line.rsplit_once(' ').ok_or_else(bad)?;
+        let (stack, c) = rest.rsplit_once(' ').ok_or_else(bad)?;
+        let (c, b): (u64, u64) = (c.parse().map_err(|_| bad())?, b.parse().map_err(|_| bad())?);
+        count.add(stack, c);
+        bytes.add(stack, b);
+    }
+    Ok((count, bytes))
+}
+
+fn tempdir() -> Result<PathBuf, CliError> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static N: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "blamegraph-{}-{}",
+        std::process::id(),
+        N.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&dir).map_err(|e| io_error("create", &dir, &e))?;
+    Ok(dir)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn splits_commands() {
+        assert_eq!(split_command("a b  c").unwrap(), ["a", "b", "c"]);
+        assert_eq!(
+            split_command("a 'b c' \"d e\"").unwrap(),
+            ["a", "b c", "d e"]
+        );
+        assert_eq!(split_command("a \"\" b").unwrap(), ["a", "", "b"]);
+        assert_eq!(split_command("a\\ b").unwrap(), ["a b"]);
+        assert_eq!(split_command("x \"a\\\"b\"").unwrap(), ["x", "a\"b"]);
+        assert!(split_command("").is_err());
+        assert!(split_command("   ").is_err());
+        assert!(split_command("a 'b").is_err());
+        assert!(split_command("a \"b").is_err());
+    }
+
+    #[test]
+    fn classifies_permission_errors() {
+        let e = classify_perf_error(
+            "Error:\nNo permission to enable cpu-clock event.\nperf_event_paranoid setting is 2",
+        )
+        .unwrap();
+        assert!(e.contains("perf_event_paranoid"));
+        assert!(classify_perf_error("Operation not permitted").is_some());
+        assert!(classify_perf_error("something else").is_none());
+    }
+
+    #[test]
+    fn parses_alloc_report() {
+        let (c, b) = parse_alloc_report("main;f 3 96\n# c\nmain;g;h 1 1024\n").unwrap();
+        assert_eq!(c.total(), 4);
+        assert_eq!(b.self_counts()["h"], 1024);
+        assert!(parse_alloc_report("main;f 3\n").is_err());
+        assert!(parse_alloc_report("main;f x y\n").is_err());
+        assert!(parse_alloc_report("").unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn finds_programs() {
+        assert!(find_program("definitely-not-a-program-xyz").is_none());
+        assert!(find_program("/nonexistent/prog").is_none());
+        assert!(find_program("sh").is_some());
+    }
+
+    #[test]
+    fn missing_command_is_a_usage_error() {
+        let e = check_command(&["definitely-not-a-program-xyz".to_owned()]).unwrap_err();
+        assert_eq!(e.exit_code(), 2);
+        assert!(e.to_string().contains("command not found"));
+    }
+
+    #[test]
+    fn warm_up_reports_failing_command() {
+        let e = PerfCollector
+            .warm_up(&["sh".into(), "-c".into(), "exit 3".into()])
+            .unwrap_err();
+        assert_eq!(e.exit_code(), 2);
+        assert!(
+            PerfCollector
+                .warm_up(&["sh".into(), "-c".into(), "exit 0".into()])
+                .is_ok()
+        );
+    }
+}

@@ -1,3 +1,24 @@
+//! `blamegraph` command-line entry point.
+
+mod cli;
+mod collect;
+mod commands;
+mod error;
+mod output;
+mod pipeline;
+mod runner;
+mod store;
+mod svgdiff;
+
+use clap::Parser;
+
 fn main() {
-    println!("Hello, world!");
+    let cli = cli::Cli::parse();
+    match commands::dispatch(cli.command, cli.json, &collect::PerfCollector) {
+        Ok(code) => std::process::exit(code),
+        Err(e) => {
+            eprintln!("blamegraph: error: {e}");
+            std::process::exit(e.exit_code());
+        }
+    }
 }

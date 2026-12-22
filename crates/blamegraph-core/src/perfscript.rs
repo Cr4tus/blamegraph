@@ -11,6 +11,11 @@ use crate::folded::Folded;
 pub struct ScriptOptions {
     /// Prefix every stack with the command name (`comm`) from the sample header.
     pub include_comm: bool,
+    /// Drop frames from the kernel (`[kernel.kallsyms]` and similar).
+    pub skip_kernel: bool,
+    /// Drop frames whose shared object path contains one of these substrings, for example
+    /// `libc.so` so that lock contention is attributed to the application function.
+    pub skip_dso_containing: &'static [&'static str],
 }
 
 /// Converts `perf script` output into folded stacks, one unit of weight per sample.
@@ -40,7 +45,12 @@ pub fn parse_perf_script(text: &str, opts: ScriptOptions) -> Folded {
         if line.trim().is_empty() {
             flush(&mut comm, &mut frames);
         } else if line.starts_with(char::is_whitespace) {
-            frames.push(frame_name(line.trim()));
+            let (name, dso) = parse_frame(line.trim());
+            let skip = (opts.skip_kernel && dso.contains("kernel"))
+                || opts.skip_dso_containing.iter().any(|d| dso.contains(d));
+            if !skip {
+                frames.push(name);
+            }
         } else {
             // A header without a preceding blank line starts a new sample.
             flush(&mut comm, &mut frames);
@@ -51,16 +61,18 @@ pub fn parse_perf_script(text: &str, opts: ScriptOptions) -> Folded {
     folded
 }
 
-fn frame_name(line: &str) -> String {
+/// Splits a frame line into the normalised symbol and the shared-object text.
+fn parse_frame(line: &str) -> (String, &str) {
     // Drop the leading address, then the trailing `(dso)`.
     let rest = line
         .split_once(char::is_whitespace)
         .map_or("", |(_, r)| r.trim());
-    let sym = match rest.rfind(" (") {
-        Some(i) if rest.ends_with(')') => &rest[..i],
-        _ => rest,
-    };
-    normalize_symbol(sym)
+    match rest.rfind(" (") {
+        Some(i) if rest.ends_with(')') => {
+            (normalize_symbol(&rest[..i]), &rest[i + 2..rest.len() - 1])
+        }
+        _ => (normalize_symbol(rest), ""),
+    }
 }
 
 /// Strips the `+0x..` offset and a Rust legacy hash from a symbol. Empty or unresolved
@@ -113,7 +125,13 @@ testbed 1234 100.001100:    1000 cpu-clock:
 
     #[test]
     fn can_prefix_comm() {
-        let f = parse_perf_script(SAMPLE, ScriptOptions { include_comm: true });
+        let f = parse_perf_script(
+            SAMPLE,
+            ScriptOptions {
+                include_comm: true,
+                ..Default::default()
+            },
+        );
         assert!(f.to_text().starts_with("testbed;main;"));
     }
 
@@ -123,6 +141,22 @@ testbed 1234 100.001100:    1000 cpu-clock:
             "p 1 1.0: 1 cpu-clock:\n\t 7f00 [unknown] ([unknown])\n\t 7f01 foo+0x3 (/lib/x.so)\n";
         let f = parse_perf_script(t, ScriptOptions::default());
         assert_eq!(f.to_text(), "foo;[unknown] 1\n");
+    }
+
+    #[test]
+    fn skips_kernel_and_selected_shared_objects() {
+        let t = "p 1 1.0: 1 e:\n\t ff do_syscall_64+0x1 ([kernel.kallsyms])\n\t 7f __lll_lock_wait+0x3 (/lib/libc.so.6)\n\t 55 app::take_lock+0x9 (/bin/app)\n\t 56 main+0x1 (/bin/app)\n";
+        let opts = ScriptOptions {
+            skip_kernel: true,
+            skip_dso_containing: &["libc.so"],
+            ..Default::default()
+        };
+        assert_eq!(
+            parse_perf_script(t, opts).to_text(),
+            "main;app::take_lock 1\n"
+        );
+        let all = parse_perf_script(t, ScriptOptions::default()).to_text();
+        assert!(all.contains("do_syscall_64"));
     }
 
     #[test]
