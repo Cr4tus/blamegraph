@@ -4,6 +4,8 @@ mod callgraph;
 mod cli;
 mod collect;
 mod commands;
+mod doctor;
+mod elfcheck;
 mod error;
 mod output;
 mod pipeline;
