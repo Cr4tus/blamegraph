@@ -16,7 +16,6 @@ include = ["src/**", "tests/**", "README.md", "LICENSE"]
 workspace = true
 
 [dependencies]
-anyhow = "1.0.105"
 blamegraph-core = { version = "0.1.0", path = "../blamegraph-core" }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 inferno = { version = "0.12", default-features = false }

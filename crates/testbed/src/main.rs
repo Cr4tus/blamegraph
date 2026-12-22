@@ -17,8 +17,8 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 unsafe extern "C" {
-    fn malloc(size: usize) -> *mut u8;
-    fn free(p: *mut u8);
+    fn malloc(size: usize) -> *mut std::ffi::c_void;
+    fn free(p: *mut std::ffi::c_void);
 }
 
 fn spin(mut x: u64, iters: u64) -> u64 {
@@ -66,7 +66,7 @@ pub extern "C" fn build_index(n: usize) -> usize {
     let total = blocks.len();
     for (i, b) in blocks.into_iter().enumerate() {
         // SAFETY: `b - i` is the pointer returned by `malloc` above, freed exactly once.
-        unsafe { free((b - i) as *mut u8) };
+        unsafe { free((b - i) as *mut std::ffi::c_void) };
     }
     total
 }
