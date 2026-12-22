@@ -1,15 +1,64 @@
 name: Release
 
+# Push a tag such as v0.1.0 to build, attest and publish a release. See docs/release-process.md.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
+  # Fail early, before any build minutes are spent, when the tag cannot be a good release.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag against the code
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          crate=$(awk -F'"' '/^\[workspace.package\]/{on=1;next} /^\[/{on=0} on && /^version *=/{print $2; exit}' Cargo.toml)
+          if [ "$version" != "$crate" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the workspace version $crate"
+            exit 1
+          fi
+          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          # Releases come from main only, so a tag on a side branch cannot ship unreviewed code.
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA is not on main"
+            exit 1
+          fi
+
+  # The same checks as a pull request, on the exact tagged commit.
+  test:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test --workspace --all-features --locked
+
   build:
+    needs: test
     strategy:
+      fail-fast: true
       matrix:
         include:
           - arch: x86_64
@@ -17,13 +66,19 @@ jobs:
           - arch: aarch64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
           targets: ${{ matrix.arch }}-unknown-linux-musl
       - run: sudo apt-get update && sudo apt-get install -y musl-tools
-      - name: Build static CLI and the glibc shim
+      # The CLI is static (musl) so it runs on any Linux. The shim is injected with LD_PRELOAD
+      # into programs that use the system libc, so it is a glibc shared library.
+      - name: Build
         run: |
           cargo build --release --locked -p blamegraph --target ${{ matrix.arch }}-unknown-linux-musl
           cargo build --release --locked -p blamegraph-shim
@@ -35,24 +90,78 @@ jobs:
           cp target/release/libblamegraph_shim.so "$name/"
           cp LICENSE README.md "$name/"
           tar -czf "$name.tar.gz" "$name"
-          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ matrix.arch }}
-          path: |
-            blamegraph-*.tar.gz
-            blamegraph-*.tar.gz.sha256
+          path: blamegraph-*.tar.gz
+          if-no-files-found: error
 
-  publish-release:
+  github-release:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the release
+      id-token: write # sign the provenance
+      attestations: write # store the provenance
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
-      - name: Combine checksums
-        run: cd dist && cat *.sha256 > SHA256SUMS && rm *.sha256
-      - uses: softprops/action-gh-release@v2
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum blamegraph-*.tar.gz > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          files: dist/*
+          subject-path: dist/*.tar.gz
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "::error::empty changelog section"; exit 1; fi
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
+
+  # Present but off. It runs only when the repository variable PUBLISH_CRATES is "true", and
+  # then it waits for a reviewer to approve the "crates-io" environment, which is also where
+  # the CARGO_REGISTRY_TOKEN secret should live so that no other job can read it.
+  publish-crates:
+    if: vars.PUBLISH_CRATES == 'true'
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: crates-io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - name: Publish blamegraph-core, then blamegraph
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          cargo publish --locked -p blamegraph-core
+          # The CLI depends on the version of core that was just published, so wait for the
+          # registry index to show it.
+          for i in $(seq 1 30); do
+            if cargo search blamegraph-core --limit 1 | grep -q "\"${GITHUB_REF_NAME#v}\""; then break; fi
+            sleep 10
+          done
+          cargo publish --locked -p blamegraph
