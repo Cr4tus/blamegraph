@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch }}-unknown-linux-musl
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build static CLI and the glibc shim
+        run: |
+          cargo build --release --locked -p blamegraph --target ${{ matrix.arch }}-unknown-linux-musl
+          cargo build --release --locked -p blamegraph-shim
+      - name: Package
+        run: |
+          name="blamegraph-${GITHUB_REF_NAME}-${{ matrix.arch }}-unknown-linux-musl"
+          mkdir "$name"
+          cp target/${{ matrix.arch }}-unknown-linux-musl/release/blamegraph "$name/"
+          cp target/release/libblamegraph_shim.so "$name/"
+          cp LICENSE README.md "$name/"
+          tar -czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: |
+            blamegraph-*.tar.gz
+            blamegraph-*.tar.gz.sha256
+
+  publish-release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Combine checksums
+        run: cd dist && cat *.sha256 > SHA256SUMS && rm *.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

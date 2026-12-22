@@ -1,0 +1,155 @@
+name: blamegraph
+description: Fail a pull request on a statistically confirmed performance regression and comment with the likely culprit.
+author: TODO(author)
+
+inputs:
+  base-cmd:
+    description: Command that runs the base version of the program.
+    required: false
+  head-cmd:
+    description: Command that runs the head version of the program.
+    required: true
+  baseline:
+    description: Directory with a stored baseline result, used instead of base-cmd.
+    required: false
+  runs:
+    description: Runs per version.
+    required: false
+    default: "10"
+  metrics:
+    description: Metrics to collect, comma separated (cpu, alloc, lock, latency).
+    required: false
+    default: cpu
+  config:
+    description: Path to blamegraph.toml.
+    required: false
+    default: blamegraph.toml
+  version:
+    description: Release tag of blamegraph to install, for example v0.1.0.
+    required: false
+    default: v0.1.0
+  binary-path:
+    description: Use this blamegraph binary instead of downloading a release.
+    required: false
+  github-token:
+    description: Token used to post the pull request comment.
+    required: false
+    default: ${{ github.token }}
+  comment:
+    description: Whether to post or update a pull request comment.
+    required: false
+    default: "true"
+  out:
+    description: Result directory.
+    required: false
+    default: blamegraph-out
+
+outputs:
+  exit-code:
+    description: Exit code of blamegraph gate (0 pass, 1 regression, 2 usage, 3 environment, 4 inconclusive).
+    value: ${{ steps.gate.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install blamegraph
+      id: install
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        BINARY_PATH: ${{ inputs.binary-path }}
+      run: |
+        set -euo pipefail
+        if [ -n "$BINARY_PATH" ]; then
+          echo "bin=$BINARY_PATH" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        case "$(uname -m)" in
+          x86_64) arch=x86_64 ;;
+          aarch64|arm64) arch=aarch64 ;;
+          *) echo "unsupported architecture $(uname -m)" >&2; exit 3 ;;
+        esac
+        name="blamegraph-${VERSION}-${arch}-unknown-linux-musl"
+        url="https://github.com/TODO(author)/blamegraph/releases/download/${VERSION}"
+        dir="${RUNNER_TEMP}/blamegraph"
+        mkdir -p "$dir"
+        curl -fsSL -o "$dir/${name}.tar.gz" "${url}/${name}.tar.gz"
+        curl -fsSL -o "$dir/SHA256SUMS" "${url}/SHA256SUMS"
+        (cd "$dir" && grep " ${name}.tar.gz\$" SHA256SUMS | sha256sum -c -)
+        tar -xzf "$dir/${name}.tar.gz" -C "$dir"
+        echo "bin=$dir/${name}/blamegraph" >> "$GITHUB_OUTPUT"
+        echo "shim=$dir/${name}/libblamegraph_shim.so" >> "$GITHUB_OUTPUT"
+
+    - name: Run gate
+      id: gate
+      shell: bash
+      env:
+        BIN: ${{ steps.install.outputs.bin }}
+        BLAMEGRAPH_SHIM: ${{ steps.install.outputs.shim }}
+        BASE_CMD: ${{ inputs.base-cmd }}
+        HEAD_CMD: ${{ inputs.head-cmd }}
+        BASELINE: ${{ inputs.baseline }}
+        RUNS: ${{ inputs.runs }}
+        METRICS: ${{ inputs.metrics }}
+        CONFIG: ${{ inputs.config }}
+        OUT: ${{ inputs.out }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        set -uo pipefail
+        args=(gate --head "$HEAD_CMD" --runs "$RUNS" --metrics "$METRICS" --out "$OUT")
+        if [ -n "$BASE_CMD" ]; then args+=(--base "$BASE_CMD"); fi
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        if [ -f "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        if [ -n "$BASE_SHA" ] && [ -n "$HEAD_SHA" ]; then
+          args+=(--git-base "$BASE_SHA" --git-head "$HEAD_SHA")
+        fi
+        "$BIN" "${args[@]}"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Upload flamegraph and verdict
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: blamegraph
+        path: |
+          ${{ inputs.out }}/diff.svg
+          ${{ inputs.out }}/verdict.json
+          ${{ inputs.out }}/report.md
+          ${{ inputs.out }}/report.sarif
+        if-no-files-found: warn
+
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+        OUT: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        report="$OUT/report.md"
+        [ -f "$report" ] || exit 0
+        # The report starts with a hidden marker; use it to update our own comment.
+        id=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+          --jq '[.[] | select(.body | startswith("<!-- blamegraph -->"))][0].id // empty')
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/${REPO}/issues/comments/${id}" -F body=@"$report" > /dev/null
+        else
+          gh api -X POST "repos/${REPO}/issues/${PR}/comments" -F body=@"$report" > /dev/null
+        fi
+
+    - name: Fail on regression
+      shell: bash
+      env:
+        CODE: ${{ steps.gate.outputs.exit-code }}
+      run: |
+        case "$CODE" in
+          0) echo "No regression." ;;
+          1) echo "::error::blamegraph found a performance regression."; exit 1 ;;
+          4) echo "::warning::blamegraph could not decide: too few runs or too much noise."; exit 4 ;;
+          *) echo "::error::blamegraph failed with exit code $CODE."; exit "$CODE" ;;
+        esac
