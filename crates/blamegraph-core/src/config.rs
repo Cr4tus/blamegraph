@@ -1,5 +1,7 @@
 //! Configuration (`blamegraph.toml`), with defaults and validation.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::Error;
@@ -181,6 +183,88 @@ pub struct BaselineConfig {
     pub path: Option<String>,
 }
 
+/// How to build and start the program when `gate` compares two git refs.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct BuildConfig {
+    /// Shell command that builds the program, run inside each ref's checkout.
+    pub command: Option<String>,
+    /// Built executable, relative to `workdir` (or absolute).
+    pub bin: Option<String>,
+    /// Arguments passed to the executable.
+    pub args: Vec<String>,
+    /// Extra environment variables for the build and for the profiled program.
+    pub env: BTreeMap<String, String>,
+    /// Directory inside the repository where the build runs and the program starts.
+    pub workdir: Option<String>,
+    /// Build time limit in seconds.
+    pub timeout_secs: u64,
+    /// Directory that keeps built binaries between runs, and is offered to build recipes as
+    /// `BLAMEGRAPH_CACHE_DIR`.
+    pub cache_dir: Option<String>,
+    /// Base revision to build.
+    pub base_ref: Option<String>,
+    /// Head revision to build.
+    pub head_ref: Option<String>,
+}
+
+impl Default for BuildConfig {
+    fn default() -> Self {
+        Self {
+            command: None,
+            bin: None,
+            args: Vec::new(),
+            env: BTreeMap::new(),
+            workdir: None,
+            timeout_secs: 1800,
+            cache_dir: None,
+            base_ref: None,
+            head_ref: None,
+        }
+    }
+}
+
+impl BuildConfig {
+    /// Checks the settings that do not depend on the command line.
+    ///
+    /// # Errors
+    /// Returns [`Error::Config`] naming the offending key.
+    pub fn validate(&self) -> Result<(), Error> {
+        let bad = |m: String| Err(Error::Config(m));
+        for (key, v) in [
+            ("command", &self.command),
+            ("bin", &self.bin),
+            ("base_ref", &self.base_ref),
+            ("head_ref", &self.head_ref),
+            ("cache_dir", &self.cache_dir),
+        ] {
+            if v.as_deref().is_some_and(|s| s.trim().is_empty()) {
+                return bad(format!("build.{key} must not be empty"));
+            }
+        }
+        if self.timeout_secs == 0 {
+            return bad("build.timeout_secs must be at least 1".into());
+        }
+        if let Some(w) = &self.workdir {
+            let p = std::path::Path::new(w);
+            if p.is_absolute()
+                || p.components()
+                    .any(|c| matches!(c, std::path::Component::ParentDir))
+            {
+                return bad(
+                    "build.workdir must be a relative path inside the repository (no `..`)".into(),
+                );
+            }
+        }
+        for k in self.env.keys() {
+            if k.is_empty() || k.contains('=') || k.contains('\0') {
+                return bad(format!("build.env has an invalid variable name `{k}`"));
+            }
+        }
+        Ok(())
+    }
+}
+
 /// The whole configuration file.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -195,6 +279,8 @@ pub struct Config {
     pub filter: Filter,
     /// Baseline mode.
     pub baseline: BaselineConfig,
+    /// Building two git refs.
+    pub build: BuildConfig,
 }
 
 const KNOWN_METRICS: [&str; 4] = ["cpu", "alloc", "lock", "latency"];
@@ -237,6 +323,7 @@ impl Config {
         if self.run.latency_iterations == 0 {
             return bad("run.latency_iterations must be at least 1");
         }
+        self.build.validate()?;
         if self.stats.max_cv <= 0.0 {
             return bad("stats.max_cv must be positive");
         }
@@ -309,12 +396,33 @@ mod tests {
             "[run\n",
             "[run]\ncall_graph = \"magic\"\n",
             "[run]\nlatency_iterations = 0\n",
+            "[build]\ncommand = \"  \"\n",
+            "[build]\ntimeout_secs = 0\n",
+            "[build]\nworkdir = \"/abs\"\n",
+            "[build]\nworkdir = \"../up\"\n",
+            "[build.env]\n\"A=B\" = \"x\"\n",
+            "[build]\nbogus = 1\n",
+            "[build]\nargs = \"not a list\"\n",
         ] {
             assert!(
                 matches!(Config::from_toml(bad), Err(Error::Config(_))),
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn parses_build_section() {
+        let c = Config::from_toml(
+            "[build]\ncommand = \"make\"\nbin = \"out/app\"\nargs = [\"-n\", \"5\"]\n\
+             workdir = \"svc\"\ntimeout_secs = 60\n[build.env]\nCC = \"gcc\"\n",
+        )
+        .unwrap();
+        assert_eq!(c.build.command.as_deref(), Some("make"));
+        assert_eq!(c.build.args, ["-n", "5"]);
+        assert_eq!(c.build.env["CC"], "gcc");
+        assert_eq!(c.build.timeout_secs, 60);
+        assert_eq!(Config::default().build.timeout_secs, 1800);
     }
 
     #[test]
