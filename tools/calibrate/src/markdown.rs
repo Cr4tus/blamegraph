@@ -58,6 +58,11 @@ pub fn render(report: &Report) -> String {
             pct(&r.inconclusive),
             r.errors
         );
+        let _ = writeln!(
+            s,
+            "A/A with the sensitive thresholds (cpu only): false positives {}.\n",
+            pct(&r.sensitive_false_positive)
+        );
         let _ = writeln!(s, "| Metric family | False-positive rate |\n|---|---|");
         for (fam, rate) in &r.by_family {
             let _ = writeln!(s, "| {fam} | {} |", pct(rate));

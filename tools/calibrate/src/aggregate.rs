@@ -145,6 +145,8 @@ pub struct RunnerSummary {
     pub false_positive: Rate,
     /// Overall A/A inconclusive rate.
     pub inconclusive: Rate,
+    /// A/A false-positive rate with the sensitive (2 percent) thresholds, cpu scenarios only.
+    pub sensitive_false_positive: Rate,
     /// Per metric family false-positive rate (a family counts when any of its metrics regressed).
     pub by_family: BTreeMap<String, Rate>,
     /// Per scenario and scale.
@@ -189,6 +191,13 @@ fn summarize(runner: &str, trials: &[&Trial], probes: &[&Probe]) -> RunnerSummar
     let count = |ts: &[&Trial], f: &dyn Fn(&Trial) -> bool| ts.iter().filter(|t| f(t)).count();
     let false_positive = Rate::new(count(&aa_ok, &is_fp), aa_ok.len());
     let inconclusive = Rate::new(count(&aa_ok, &|t| t.status == "inconclusive"), aa_ok.len());
+
+    let sens: Vec<&Trial> = trials
+        .iter()
+        .copied()
+        .filter(|t| is_aa_ok(t) && t.config == "sensitive")
+        .collect();
+    let sensitive_false_positive = Rate::new(count(&sens, &is_fp), sens.len());
 
     let mut by_family: BTreeMap<String, Rate> = BTreeMap::new();
     let mut fam_counts: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
@@ -320,6 +329,7 @@ fn summarize(runner: &str, trials: &[&Trial], probes: &[&Probe]) -> RunnerSummar
         probes: probes.iter().map(|p| (*p).clone()).collect(),
         false_positive,
         inconclusive,
+        sensitive_false_positive,
         by_family,
         cells,
         power,
@@ -487,6 +497,8 @@ pub(crate) mod tests {
         let rep = aggregate(&[t, trial("r", Kind::Aa, "pass")], &[]);
         assert_eq!(rep.runners[0].false_positive.n, 1);
         assert_eq!(rep.runners[0].false_positive.k, 0);
+        let sf = &rep.runners[0].sensitive_false_positive;
+        assert_eq!((sf.k, sf.n), (1, 1));
     }
 
     #[test]

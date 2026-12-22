@@ -63,12 +63,19 @@ fn cell(kind: Kind, scenario: &str, scale: f64, effect: f64, config: &str, m: &[
     }
 }
 
-/// A/A cells: cpu at every scale, plus alloc, latency and optionally lock.
+/// A/A cells: cpu at every scale (default and sensitive thresholds), plus alloc, latency and
+/// optionally lock.
 pub fn aa_cells(scales: &[f64], lock: bool) -> Vec<Cell> {
     let mut v: Vec<Cell> = scales
         .iter()
         .map(|s| cell(Kind::Aa, "cpu", *s, 0.0, "default", &["cpu"]))
         .collect();
+    // The sensitive thresholds (2 percent) are only worth proposing if A/A stays quiet with them.
+    v.extend(
+        scales
+            .iter()
+            .map(|s| cell(Kind::Aa, "cpu", *s, 0.0, "sensitive", &["cpu"])),
+    );
     v.push(cell(
         Kind::Aa,
         "alloc",
@@ -296,9 +303,10 @@ mod tests {
     #[test]
     fn cells_cover_scales_and_effects() {
         let a = aa_cells(&[0.25, 1.0, 4.0], true);
-        assert_eq!(a.len(), 6);
+        assert_eq!(a.len(), 9);
+        assert_eq!(a.iter().filter(|c| c.config == "sensitive").count(), 3);
         assert!(a.iter().all(|c| c.kind == Kind::Aa && c.effect == 0.0));
-        assert_eq!(aa_cells(&[1.0], false).len(), 3);
+        assert_eq!(aa_cells(&[1.0], false).len(), 4);
         let p = power_cells(&[0.02, 0.05]);
         assert_eq!(p.len(), 4);
         assert_eq!(p[0].config, "default");
