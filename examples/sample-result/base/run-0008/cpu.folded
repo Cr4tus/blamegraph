@@ -1,0 +1,5 @@
+main;app::hot_loop 1920
+main;app::hot_loop;app::checksum 987
+main;app::load_config 411
+main;app::parse 958
+main;app::write_output 490

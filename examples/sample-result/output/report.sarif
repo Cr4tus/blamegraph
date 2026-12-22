@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [],
+          "message": {
+            "text": "app::hot_loop regressed: CPU (self) 1.994 s -> 2.945 s (100% of the total shift)."
+          },
+          "ruleId": "blamegraph/regression"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "TODO(author)",
+          "name": "blamegraph",
+          "rules": [
+            {
+              "id": "blamegraph/regression",
+              "shortDescription": {
+                "text": "Statistically confirmed performance regression"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

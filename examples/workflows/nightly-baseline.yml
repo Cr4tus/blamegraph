@@ -1,0 +1,26 @@
+# Nightly: store a baseline from main. Pull requests then only run head (see docs/ci-setup.md).
+name: Nightly baseline
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow perf
+        run: |
+          sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
+          sudo sysctl kernel.perf_event_paranoid=-1
+      - run: cargo build --release
+        env:
+          RUSTFLAGS: -C force-frame-pointers=yes
+      - name: Record baseline runs
+        run: blamegraph run --base ./target/release/myapp --head ./target/release/myapp --runs 20 --out baseline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perf-baseline
+          path: baseline
+          retention-days: 14
