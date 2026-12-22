@@ -6,6 +6,9 @@
 //! * `alloc`: `build_index` makes 3x as many allocations in head.
 //! * `lock`: `contended_update` holds the mutex three times longer in head.
 //! * `latency`: 2% of operations are 20x slower in head; the median does not change.
+//! * `ir:<percent>`: `hot_loop` does that many percent more work in head. An optional third
+//!   argument scales the whole program (default 1, about 6 million loop iterations), so the
+//!   same small regression can be measured by callgrind (scale 1) and by sampling (scale 100).
 //! * `control`: identical in base and head.
 //! * `noisy`: identical in base and head, with run-to-run variation of 50 to 150 percent.
 //!
@@ -91,6 +94,14 @@ fn alloc(head: bool) {
     black_box(spin(1, 30_000_000));
 }
 
+/// A fixed amount of work with one function that does `pct` percent more in head.
+fn ir(head: bool, pct: f64, scale: u64) {
+    black_box(parse(scale));
+    let hot = 4_000_000.0 * scale as f64 * if head { 1.0 + pct / 100.0 } else { 1.0 };
+    black_box(hot_loop(hot as u64));
+    black_box(io_sim(scale / 2 + 1));
+}
+
 #[inline(never)]
 fn contended_update(m: &Mutex<u64>, hold: u64) {
     let mut g = m.lock().unwrap_or_else(|e| e.into_inner());
@@ -147,6 +158,15 @@ fn main() {
         }
     };
     let head = variant == "head";
+    if let Some(pct) = scenario.strip_prefix("ir:") {
+        let pct: f64 = pct.parse().unwrap_or_else(|_| {
+            eprintln!("testbed: `{pct}` is not a number");
+            std::process::exit(2);
+        });
+        let scale = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
+        ir(head, pct, scale);
+        return;
+    }
     match scenario {
         "cpu" => cpu(head, 1.0),
         "alloc" => alloc(head),
