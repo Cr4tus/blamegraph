@@ -178,13 +178,14 @@ fn too_few_runs_is_inconclusive() {
 #[test]
 fn perf_missing_exits_3() {
     let e = Env::new(&SLOW);
-    e.cmd("/usr/bin:/bin")
+    // An empty PATH and absolute commands: perf may live in /usr/bin on the machine running this.
+    e.cmd("/nonexistent")
         .args([
             "run",
             "--base",
-            "cat base.txt",
+            "/bin/cat base.txt",
             "--head",
-            "cat head.txt",
+            "/bin/cat head.txt",
             "--out",
             "out",
         ])
