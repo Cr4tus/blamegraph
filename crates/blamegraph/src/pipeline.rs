@@ -7,8 +7,10 @@ use std::process::Command;
 use blamegraph_core::analyze::{Verdict, analyze};
 use blamegraph_core::changes::{attach_files, parse_unified_diff};
 use blamegraph_core::config::Config;
+use blamegraph_core::folded::Folded;
 use blamegraph_core::model::RunData;
 use blamegraph_core::report;
+use blamegraph_core::stacks::{apply_quality, assess};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{CliError, io_error};
@@ -48,6 +50,19 @@ pub fn compare(
     let mut notes = Vec::new();
     let to_metrics = |r: &[RunData]| r.iter().map(|d| d.metrics(&cfg.filter)).collect::<Vec<_>>();
     let mut verdict = analyze(&to_metrics(&base_runs), &to_metrics(&head_runs), cfg);
+    if cfg.quality.action != "off" && cfg.wants("cpu") {
+        let mut all = Folded::new();
+        for run in base_runs.iter().chain(&head_runs) {
+            if let Some(c) = &run.cpu {
+                for (stack, w) in c.iter() {
+                    all.add(stack, w);
+                }
+            }
+        }
+        if !all.is_empty() {
+            apply_quality(&mut verdict, assess(&all, &cfg.quality), &cfg.quality);
+        }
+    }
     if let Some(g) = git {
         match git_diff(g) {
             Ok(text) => attach_files(&mut verdict.culprits, &parse_unified_diff(&text)),

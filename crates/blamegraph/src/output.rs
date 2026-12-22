@@ -58,6 +58,9 @@ pub fn verdict_text(v: &Verdict, color: bool) -> String {
     if improved > 0 {
         s.push_str(&format!("  {improved} metric(s) improved.\n"));
     }
+    for w in &v.warnings {
+        s.push_str(&format!("  warning: {w}\n"));
+    }
     s.push_str(&format!(
         "  {} base / {} head runs, {} of {} metrics tested, FDR {}, seed {}\n",
         v.noise.runs_base, v.noise.runs_head, v.tested, v.examined, v.fdr, v.seed

@@ -8,10 +8,12 @@ use std::time::Instant;
 
 use blamegraph_core::config::RunConfig;
 use blamegraph_core::folded::Folded;
-use blamegraph_core::model::{RunData, parse_latencies};
+use blamegraph_core::model::{InstrProfile, RunData, parse_latencies};
 use blamegraph_core::perfscript::{ScriptOptions, parse_perf_script};
+use blamegraph_core::stacks::{Grade, assess};
 
 use crate::error::{CliError, io_error};
+use crate::{callgraph, precise};
 
 /// Environment variable through which a program can write per-operation latencies.
 pub const LATENCY_ENV: &str = "BLAMEGRAPH_LATENCY_FILE";
@@ -151,6 +153,8 @@ pub fn classify_perf_error(stderr: &str) -> Option<String> {
 #[derive(Default)]
 pub struct PerfCollector {
     user_only: AtomicBool,
+    /// Call-graph argument chosen by `call_graph = "auto"`, remembered for later runs.
+    auto_graph: std::sync::Mutex<Option<String>>,
 }
 
 fn check_command(command: &[String]) -> Result<(), CliError> {
@@ -207,6 +211,24 @@ impl PerfCollector {
         }
     }
 
+    fn graph_spec(&self, req: &Request<'_>) -> String {
+        match self.auto_graph.lock() {
+            Ok(g) if req.cfg.call_graph == "auto" && g.is_some() => g.clone().unwrap_or_default(),
+            _ => crate::callgraph::spec(req.cfg),
+        }
+    }
+
+    fn auto_choice_pending(&self) -> bool {
+        self.auto_graph.lock().is_ok_and(|g| g.is_none())
+    }
+
+    /// Remembers the outcome of the `auto` probe; `None` means frame pointers are fine.
+    fn set_auto_choice(&self, dwarf: Option<String>) {
+        if let Ok(mut g) = self.auto_graph.lock() {
+            *g = Some(dwarf.unwrap_or_else(|| "fp".to_owned()));
+        }
+    }
+
     /// One `perf record` and `perf script`. The error carries whether it was a permission
     /// problem.
     fn record_once(
@@ -226,15 +248,23 @@ impl PerfCollector {
         let data = tmp.join(format!("{}.data", event.replace(':', "_")));
         let data_s = data.to_string_lossy().into_owned();
         let hz = req.cfg.sample_hz.to_string();
+        let period = crate::precise::INSTR_PERIOD.to_string();
+        // The instructions event is sampled every N instructions, other events at a frequency.
+        let (rate_flag, rate) = if event.starts_with("instructions") {
+            ("-c", period.as_str())
+        } else {
+            ("-F", hz.as_str())
+        };
+        let graph = self.graph_spec(req);
         let mut args: Vec<&str> = vec![
             "record",
             "-q",
-            "-F",
-            &hz,
+            rate_flag,
+            rate,
             "-e",
             &event,
             "--call-graph",
-            &req.cfg.call_graph,
+            &graph,
             "-o",
             &data_s,
         ];
@@ -331,31 +361,86 @@ impl Collector for PerfCollector {
         let latency_file = tmp.join("latency.txt");
 
         let cpu_opts = ScriptOptions::default();
-        let (cpu, wall) = self.record(
-            req,
-            &tmp,
-            "cpu-clock",
-            &[(LATENCY_ENV, &latency_file)],
-            cpu_opts,
-            true,
-        )?;
-        if self.user_only.load(Ordering::Relaxed) {
-            warnings.push(
-                "perf may not profile the kernel here (kernel.perf_event_paranoid is above 1), \
-                 so only user-space samples were recorded; time spent in system calls is not \
-                 attributed"
-                    .to_owned(),
-            );
+        if req.cfg.deterministic_only() {
+            // Only callgrind counts are compared; no sampling run is needed.
+            data.wall_secs = 0.0;
+        } else {
+            let (mut cpu, mut wall) = self.record(
+                req,
+                &tmp,
+                "cpu-clock",
+                &[(LATENCY_ENV, &latency_file)],
+                cpu_opts,
+                true,
+            )?;
+            if req.cfg.call_graph == "auto" && self.auto_choice_pending() {
+                let q = assess(&cpu, &blamegraph_core::config::QualityConfig::default());
+                let dwarf = matches!(q.grade, Grade::Degraded | Grade::Poor);
+                self.set_auto_choice(
+                    dwarf.then(|| callgraph::dwarf_spec(req.cfg.dwarf_stack_bytes)),
+                );
+                if dwarf {
+                    warnings.push(format!(
+                        "call_graph = \"auto\": frame-pointer stacks were unusable ({:.0}% of \
+                         samples), switched to DWARF unwinding. Building with frame pointers is \
+                         cheaper; run `blamegraph doctor`.",
+                        q.bad_share * 100.0
+                    ));
+                    (cpu, wall) = self.record(
+                        req,
+                        &tmp,
+                        "cpu-clock",
+                        &[(LATENCY_ENV, &latency_file)],
+                        cpu_opts,
+                        true,
+                    )?;
+                }
+            }
+            if self.user_only.load(Ordering::Relaxed) {
+                warnings.push(
+                    "perf may not profile the kernel here (kernel.perf_event_paranoid is above \
+                     1), so only user-space samples were recorded; time spent in system calls \
+                     is not attributed"
+                        .to_owned(),
+                );
+            }
+            if cpu.is_empty() {
+                return Err(CliError::Env(
+                    "perf recorded no samples. The program may be too short or exited \
+                     immediately; make it run longer or raise `run.sample_hz`."
+                        .into(),
+                ));
+            }
+            data.wall_secs = wall;
+            data.cpu = Some(cpu);
         }
-        if cpu.is_empty() {
-            return Err(CliError::Env(
-                "perf recorded no samples. The program may be too short or exited immediately; \
-                 make it run longer or raise `run.sample_hz`."
-                    .into(),
-            ));
+
+        if req.cfg.wants("instructions") {
+            match precise::resolve_source(req.cfg)? {
+                precise::Source::Callgrind => {
+                    let (profile, wall) = precise::run_callgrind(req.command, &tmp)?;
+                    if req.cfg.deterministic_only() {
+                        data.wall_secs = wall;
+                    }
+                    data.instr = Some(profile);
+                }
+                precise::Source::Perf => {
+                    let (folded, _) =
+                        self.record(req, &tmp, "instructions", &[], cpu_opts, true)?;
+                    if folded.is_empty() {
+                        return Err(CliError::Env(
+                            "perf recorded no instruction samples; the machine may have no \
+                             hardware counter. Set run.instructions_source = \"callgrind\"."
+                                .into(),
+                        ));
+                    }
+                    data.instr = Some(InstrProfile::from_folded(
+                        &folded,
+                        precise::INSTR_PERIOD as f64,
+                    ));
+                }
+            }
         }
-        data.wall_secs = wall;
-        data.cpu = Some(cpu);
 
         if let Ok(text) = std::fs::read_to_string(&latency_file) {
             data.latencies_ms = Some(parse_latencies(&text).map_err(|e| {

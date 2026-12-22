@@ -193,6 +193,19 @@ impl Default for RunConfig {
     }
 }
 
+impl RunConfig {
+    /// Whether a metric source is enabled.
+    pub fn wants(&self, metric: &str) -> bool {
+        self.metrics.iter().any(|m| m == metric)
+    }
+
+    /// Whether only callgrind instruction counts are collected (see
+    /// [`Config::deterministic_only`]).
+    pub fn deterministic_only(&self) -> bool {
+        self.metrics == ["instructions"] && self.instructions_source == "callgrind"
+    }
+}
+
 /// What to do about samples whose call stacks are unusable.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -344,7 +357,7 @@ impl Config {
     /// that run-to-run variance is near zero and the rank test does not apply. Wall time is
     /// ignored in that case because it is not measured under callgrind.
     pub fn deterministic_only(&self) -> bool {
-        self.run.metrics == ["instructions"] && self.run.instructions_source == "callgrind"
+        self.run.deterministic_only()
     }
 
     /// Whether a metric source (`cpu`, `alloc`, `lock`, `latency`) is enabled.

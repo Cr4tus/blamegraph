@@ -10,7 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use blamegraph_core::folded::Folded;
-use blamegraph_core::model::{RunData, parse_latencies};
+use blamegraph_core::model::{InstrProfile, RunData, parse_latencies};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{CliError, io_error};
@@ -88,6 +88,9 @@ pub fn write_run(dir: &Path, run: &RunData) -> Result<(), CliError> {
             write(&dir.join(name), &f.to_text())?;
         }
     }
+    if let Some(p) = &run.instr {
+        write(&dir.join("instructions.tsv"), &instr_to_text(p))?;
+    }
     if let Some(l) = &run.latencies_ms {
         let text: String = l.iter().map(|v| format!("{v}\n")).collect();
         write(&dir.join("latency.txt"), &text)?;
@@ -138,7 +141,39 @@ pub fn read_run(dir: &Path) -> Result<RunData, CliError> {
         alloc_bytes: read_folded(&dir.join("alloc_bytes.folded"))?,
         lock: read_folded(&dir.join("lock.folded"))?,
         latencies_ms,
+        instr: match read_opt(&dir.join("instructions.tsv"))? {
+            Some(t) => Some(instr_from_text(&t).map_err(|e| {
+                CliError::Usage(format!("{}: {e}", dir.join("instructions.tsv").display()))
+            })?),
+            None => None,
+        },
     })
+}
+
+/// `function<TAB>self<TAB>inclusive` per line.
+fn instr_to_text(p: &InstrProfile) -> String {
+    let mut out = String::new();
+    for (f, inc) in &p.inclusive_ir {
+        let own = p.self_ir.get(f).copied().unwrap_or(0.0);
+        out.push_str(&format!("{f}\t{own}\t{inc}\n"));
+    }
+    out
+}
+
+fn instr_from_text(text: &str) -> Result<InstrProfile, String> {
+    let mut p = InstrProfile::default();
+    for (i, line) in text.lines().enumerate() {
+        let bad = || format!("line {}: expected `function<TAB>self<TAB>inclusive`", i + 1);
+        let mut it = line.rsplitn(3, '\t');
+        let inc: f64 = it.next().and_then(|v| v.parse().ok()).ok_or_else(bad)?;
+        let own: f64 = it.next().and_then(|v| v.parse().ok()).ok_or_else(bad)?;
+        let name = it.next().ok_or_else(bad)?;
+        if own > 0.0 {
+            p.self_ir.insert(name.to_owned(), own);
+        }
+        p.inclusive_ir.insert(name.to_owned(), inc);
+    }
+    Ok(p)
 }
 
 fn run_dirs(dir: &Path) -> Vec<PathBuf> {
@@ -196,6 +231,18 @@ pub fn write_meta(out: &Path, meta: &Meta) -> Result<(), CliError> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn instruction_profiles_round_trip() {
+        let mut p = InstrProfile::default();
+        p.self_ir.insert("a::b".into(), 1234.0);
+        p.inclusive_ir.insert("a::b".into(), 5000.0);
+        p.inclusive_ir.insert("main".into(), 5100.0);
+        let back = instr_from_text(&instr_to_text(&p)).unwrap();
+        assert_eq!(back, p);
+        assert!(instr_from_text("a\tx\t1\n").is_err());
+        assert!(instr_from_text("a\n").is_err());
+    }
+
     use super::*;
 
     fn run() -> RunData {
@@ -207,6 +254,10 @@ mod tests {
             alloc_bytes: Some(Folded::parse("main;a 2048\n").unwrap()),
             lock: Some(Folded::new()),
             latencies_ms: Some(vec![1.0, 2.5]),
+            instr: Some(InstrProfile {
+                self_ir: [("a".to_owned(), 7.0)].into(),
+                inclusive_ir: [("a".to_owned(), 7.0), ("main".to_owned(), 9.0)].into(),
+            }),
         }
     }
 
