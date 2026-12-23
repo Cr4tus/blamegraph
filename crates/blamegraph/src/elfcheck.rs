@@ -46,13 +46,25 @@ struct Section {
     size: u64,
 }
 
+/// `push %rbp` (after an optional `endbr64`) followed shortly by `mov %rsp,%rbp`. Optimised
+/// code often schedules other instructions in between, so the two are not required to be
+/// adjacent.
+fn x86_fp_prologue(code: &[u8]) -> bool {
+    const ENDBR64: [u8; 4] = [0xf3, 0x0f, 0x1e, 0xfa];
+    let start = if code.starts_with(&ENDBR64) { 4 } else { 0 };
+    if code.get(start) != Some(&0x55) {
+        return false;
+    }
+    code[start + 1..]
+        .windows(3)
+        .take(14)
+        .any(|w| w == [0x48, 0x89, 0xe5] || w == [0x48, 0x8b, 0xec])
+}
+
 /// Whether the first bytes of a function set up a frame pointer.
 pub fn has_fp_prologue(arch: &str, code: &[u8]) -> bool {
     match arch {
-        "x86_64" => code
-            .windows(4)
-            .take(13)
-            .any(|w| w == [0x55, 0x48, 0x89, 0xe5] || w == [0x55, 0x48, 0x8b, 0xec]),
+        "x86_64" => x86_fp_prologue(code),
         "aarch64" => code.as_chunks::<4>().0.iter().take(8).any(|c| {
             let w = u32::from_le_bytes(*c);
             // add x29, sp, #imm
@@ -165,6 +177,32 @@ mod tests {
             &[0xf3, 0x0f, 0x1e, 0xfa, 0x55, 0x48, 0x89, 0xe5]
         ));
         assert!(!has_fp_prologue("x86_64", &[0x48, 0x83, 0xec, 0x08, 0xc3]));
+        // Real gcc 12 -O2 -fno-omit-frame-pointer output: another instruction sits between the
+        // push and the mov (`stage_a`, `main`), and a leaf function has no frame pointer.
+        assert!(has_fp_prologue(
+            "x86_64",
+            &[
+                0x55, 0x48, 0x83, 0xf7, 0x03, 0x48, 0x89, 0xe5, 0xe8, 0xe3, 0xff, 0xff, 0xff
+            ]
+        ));
+        assert!(has_fp_prologue(
+            "x86_64",
+            &[
+                0x55, 0x41, 0xb8, 0x04, 0x00, 0x00, 0x00, 0xbf, 0x01, 0x00, 0x00, 0x00, 0x48, 0x89,
+                0xe5, 0xbe
+            ]
+        ));
+        assert!(!has_fp_prologue(
+            "x86_64",
+            &[0x48, 0x89, 0xf8, 0x48, 0x85, 0xf6, 0x7e, 0x28, 0x48, 0xbf]
+        ));
+        // `push %rbp` used as a callee-saved register, with no frame pointer set up.
+        assert!(!has_fp_prologue(
+            "x86_64",
+            &[
+                0x55, 0x53, 0x48, 0x83, 0xec, 0x18, 0x89, 0xfb, 0xe8, 0, 0, 0, 0, 0x5b, 0x5d, 0xc3
+            ]
+        ));
     }
 
     #[test]
