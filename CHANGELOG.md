@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
+First release.
+
+<!-- Set the date above to the tag date when releasing. -->
+
 ### Added
 
 - Allocation coverage: the program is inspected before the allocation run, and a verdict note
@@ -58,3 +64,4 @@ All notable changes to this project are documented here. The format is based on
   side. valgrind is added to the container image.
 - `testbed` scenario `ir:<percent>` with a fixed-size workload and a small injected regression.
 - Composite GitHub Action, release and CI workflows, a Podman-based end-to-end suite.
+- A calibration workflow and the `tools/calibrate` aggregator, which measure the false-positive rate and detection power on GitHub-hosted runners; the first results are in `docs/calibration.md`.

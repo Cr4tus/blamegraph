@@ -55,9 +55,11 @@ Design choices:
 
 The `publish-crates` job is disabled by default. It runs only when the repository variable
 `PUBLISH_CRATES` is `true`, and then it waits for approval of the `crates-io` environment. It
-publishes `blamegraph-core` first, waits until the registry lists it, then publishes
-`blamegraph`. `blamegraph-shim` is `publish = false` and is shipped only in the release
-archive. Run `cargo publish --dry-run -p blamegraph-core` locally before the first release.
+publishes `blamegraph-core` and `blamegraph-alloc`, waits until the registry lists core, then
+publishes `blamegraph`. `blamegraph-shim`, `testbed` and `calibrate` are `publish = false`; the
+shim is shipped only in the release archive. Before the first release run
+`cargo publish --dry-run -p blamegraph-core` and `-p blamegraph-alloc` locally. A dry run of
+`blamegraph` itself only works after core is on the registry, because the CLI depends on it.
 
 ## Settings the owner has to configure
 
@@ -88,5 +90,5 @@ Tags and environments:
 * Add a tag ruleset for `v*` so that only maintainers can create or move release tags.
 * Create an environment named `crates-io` with yourself as required reviewer, restrict it to
   tags matching `v*`, and store the secret `CARGO_REGISTRY_TOKEN` there, not at repository
-  level. Prefer a token scoped to publishing these two crates.
+  level. Prefer a token scoped to publishing these three crates.
 * Leave the variables `PUBLISH_CRATES` and `DOGFOOD_BLOCKING` unset until you want them.

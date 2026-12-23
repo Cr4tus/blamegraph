@@ -29,6 +29,19 @@ samples are user-space only, from the `cpu-clock` software event. Not verified:
 * x86_64, hardware counters and kernel-side samples;
 * the workflows in `.github/` and `action.yml`, which have never run.
 
+## Install
+
+There is no release yet, so build from source (Rust 1.88 or newer):
+
+```sh
+cargo install --git https://github.com/Cr4tus/blamegraph --locked blamegraph
+```
+
+The allocation metric also needs `libblamegraph_shim.so`. On Linux, build it from a clone with
+`cargo build --release -p blamegraph-shim` and pass it with `--shim` or `BLAMEGRAPH_SHIM`.
+Release archives will ship the binary and the shim together. The GitHub Action installs the
+release binary for you.
+
 ## Quickstart
 
 Try the analysis on a sample result recorded from the testbed (works on any OS):
