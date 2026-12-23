@@ -6,10 +6,33 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
 ### Added
 
 - `blamegraph completions <shell>` prints a completion script for bash, zsh, fish, elvish or
   PowerShell.
+- `docs/case-studies.md` replays two upstream performance commits (aho-corasick and itoa) in
+  both directions, with the command lines and the caveats.
+
+### Changed
+
+- The bootstrap confidence interval takes the median with a selection instead of a full sort.
+  Results are identical. A run where 2000 functions regress, with 10 runs per side, goes from
+  1.91 s to 0.99 s; runs with few regressions were already fast.
+
+### Fixed
+
+- A folded-stack line such as `  #a 1`, a comment with leading spaces, was read as a stack and
+  written back as a comment. It is now skipped as a comment.
+
+### Security
+
+- A line break or control character in a function or library name can no longer forge lines in
+  the allocation report written by the shim.
+- Scratch directories are created with mode 0700 and never follow an existing link.
+- The GitHub Action checks its `version` input and verifies the build provenance of the
+  downloaded archive when `gh` is available, and prints a warning when it is not.
 
 ## [0.1.0] - 2026-12-23
 

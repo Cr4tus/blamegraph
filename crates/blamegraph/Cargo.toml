@@ -16,7 +16,7 @@ include = ["src/**", "tests/**", "README.md", "LICENSE"]
 workspace = true
 
 [dependencies]
-blamegraph-core = { version = "0.1.0", path = "../blamegraph-core" }
+blamegraph-core = { version = "0.1.1", path = "../blamegraph-core" }
 ctrlc = { version = "3.5", features = ["termination"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 clap_complete = "4.6.12"

@@ -57,7 +57,7 @@ One step builds the pull request's base and head and compares them:
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0          # the base commit must be present; a shallow clone is an error
-- uses: Cr4tus/blamegraph@v0.1.0
+- uses: Cr4tus/blamegraph@v0.1.1
   with:
     build-cmd: cargo build --release
     bin: target/release/myapp

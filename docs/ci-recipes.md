@@ -70,7 +70,7 @@ cache is shared by the worktrees, so dependencies are downloaded once.
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: Cr4tus/blamegraph@v0.1.0
+- uses: Cr4tus/blamegraph@v0.1.1
   with:
     build-cmd: cargo build --release
     bin: target/release/myapp
