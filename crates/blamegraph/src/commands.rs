@@ -4,7 +4,10 @@ use std::path::{Path, PathBuf};
 
 use blamegraph_core::config::Config;
 
-use crate::cli::{AnalysisArgs, Command, CompareArgs, DoctorArgs, GateArgs, ReportArgs, RunArgs};
+use crate::cli::{
+    AnalysisArgs, Cli, Command, CompareArgs, CompletionsArgs, DoctorArgs, GateArgs, ReportArgs,
+    RunArgs,
+};
 use crate::collect::{Collector, split_command};
 use crate::error::{CliError, EXIT_PASS, io_error, status_exit};
 use crate::output::{use_color, verdict_text};
@@ -66,7 +69,15 @@ pub fn dispatch(command: Command, json: bool, collector: &dyn Collector) -> Resu
         Command::Report(a) => report(&a, json),
         Command::Gate(a) => gate(&a, json, collector),
         Command::Doctor(a) => Ok(doctor(&a, json)),
+        Command::Completions(a) => Ok(completions(&a)),
     }
+}
+
+/// Writes the completion script of a shell to standard output.
+fn completions(a: &CompletionsArgs) -> i32 {
+    let mut cmd = <Cli as clap::CommandFactory>::command();
+    clap_complete::generate(a.shell, &mut cmd, "blamegraph", &mut std::io::stdout());
+    EXIT_PASS
 }
 
 fn doctor(a: &DoctorArgs, json: bool) -> i32 {
