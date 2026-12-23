@@ -15,6 +15,7 @@ mod output;
 mod pipeline;
 mod pprof;
 mod precise;
+mod privdir;
 mod refflow;
 mod refs;
 mod runner;
