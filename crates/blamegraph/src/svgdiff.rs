@@ -77,6 +77,28 @@ mod tests {
     }
 
     #[test]
+    fn hostile_function_names_cannot_inject_markup() {
+        // Function names come from the profiled program, which on a pull request is untrusted.
+        let evil = "<script>alert(1)</script>\"onload=\"x";
+        let svg = render(
+            &[run(&format!("main;{evil} 10\nmain;b 10\n"))],
+            &[run(&format!("main;{evil} 30\nmain;b 10\n"))],
+            "t<img src=x>",
+        )
+        .unwrap()
+        .unwrap();
+        let s = String::from_utf8(svg).unwrap();
+        // The graph carries its own script for zooming, so look for the payload, not the tag.
+        assert!(!s.contains("<script>alert"), "payload was not escaped");
+        assert!(
+            s.contains("&lt;script&gt;alert"),
+            "name should appear escaped"
+        );
+        assert!(!s.contains("<img"));
+        assert!(!s.contains("\"onload=\""));
+    }
+
+    #[test]
     fn no_cpu_data_gives_none() {
         assert!(
             render(&[RunData::default()], &[RunData::default()], "t")
