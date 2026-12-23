@@ -316,16 +316,30 @@ fn permutation_p(ranks: &[f64], n: usize, u_obs: f64, mu: f64) -> f64 {
 /// Hodges-Lehmann estimate of the shift from `base` to `head`: the median of all pairwise
 /// differences `head_j - base_i`. Positive means `head` is larger.
 pub fn hodges_lehmann(base: &[f64], head: &[f64]) -> f64 {
+    let mut d = Vec::new();
+    hodges_lehmann_with(base, head, &mut d)
+}
+
+/// [`hodges_lehmann`] with a caller-owned scratch buffer, and a selection instead of a full
+/// sort to find the median.
+fn hodges_lehmann_with(base: &[f64], head: &[f64], d: &mut Vec<f64>) -> f64 {
     if base.is_empty() || head.is_empty() {
         return f64::NAN;
     }
-    let mut d = Vec::with_capacity(base.len() * head.len());
+    d.clear();
     for b in base {
         for h in head {
             d.push(h - b);
         }
     }
-    median(&d)
+    let n = d.len();
+    let (lower, mid, _) = d.select_nth_unstable_by(n / 2, f64::total_cmp);
+    if n % 2 == 1 {
+        *mid
+    } else {
+        let lo = lower.iter().copied().max_by(f64::total_cmp).unwrap_or(*mid);
+        (lo + *mid) / 2.0
+    }
 }
 
 /// Percentile bootstrap confidence interval for the Hodges-Lehmann shift.
@@ -346,6 +360,7 @@ pub fn bootstrap_shift_ci(
     let mut est = Vec::with_capacity(resamples);
     let mut b = vec![0.0; base.len()];
     let mut h = vec![0.0; head.len()];
+    let mut scratch = Vec::with_capacity(base.len() * head.len());
     for _ in 0..resamples {
         for s in b.iter_mut() {
             *s = base[rng.random_range(0..base.len())];
@@ -353,7 +368,7 @@ pub fn bootstrap_shift_ci(
         for s in h.iter_mut() {
             *s = head[rng.random_range(0..head.len())];
         }
-        est.push(hodges_lehmann(&b, &h));
+        est.push(hodges_lehmann_with(&b, &h, &mut scratch));
     }
     est.sort_by(f64::total_cmp);
     let alpha = (1.0 - level) / 2.0;
