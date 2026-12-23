@@ -104,11 +104,17 @@ runs:
       env:
         VERSION: ${{ inputs.version }}
         BINARY_PATH: ${{ inputs.binary-path }}
+        GH_TOKEN: ${{ inputs.github-token }}
       run: |
         set -euo pipefail
         if [ -n "$BINARY_PATH" ]; then
           echo "bin=$BINARY_PATH" >> "$GITHUB_OUTPUT"
           exit 0
+        fi
+        # The version becomes part of a download URL and a file name.
+        if ! printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$'; then
+          echo "version must look like v0.1.0, got: $VERSION" >&2
+          exit 2
         fi
         case "$(uname -m)" in
           x86_64) arch=x86_64 ;;
@@ -122,6 +128,14 @@ runs:
         curl -fsSL -o "$dir/${name}.tar.gz" "${url}/${name}.tar.gz"
         curl -fsSL -o "$dir/SHA256SUMS" "${url}/SHA256SUMS"
         (cd "$dir" && grep " ${name}.tar.gz\$" SHA256SUMS | sha256sum -c -)
+        # The checksum file comes from the same place as the archive, so it only catches a
+        # damaged download. The build provenance attestation proves that the release workflow of
+        # this repository built the archive. GitHub-hosted runners have the gh CLI.
+        if command -v gh > /dev/null; then
+          gh attestation verify "$dir/${name}.tar.gz" --repo Cr4tus/blamegraph
+        else
+          echo "::warning::gh is not installed, so the build provenance of the download was not verified"
+        fi
         tar -xzf "$dir/${name}.tar.gz" -C "$dir"
         echo "bin=$dir/${name}/blamegraph" >> "$GITHUB_OUTPUT"
         echo "shim=$dir/${name}/libblamegraph_shim.so" >> "$GITHUB_OUTPUT"
