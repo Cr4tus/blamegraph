@@ -12,7 +12,7 @@ use blamegraph_core::model::{InstrProfile, RunData, parse_latencies};
 use blamegraph_core::perfscript::{ScriptOptions, parse_perf_script};
 use blamegraph_core::stacks::{Grade, assess};
 
-use crate::error::{CliError, io_error};
+use crate::error::CliError;
 use crate::{callgraph, precise};
 
 /// Environment variable through which a program can write per-operation latencies.
@@ -513,15 +513,7 @@ pub fn parse_alloc_report(text: &str) -> Result<(Folded, Folded), CliError> {
 }
 
 fn tempdir() -> Result<PathBuf, CliError> {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    static N: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!(
-        "blamegraph-{}-{}",
-        std::process::id(),
-        N.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir_all(&dir).map_err(|e| io_error("create", &dir, &e))?;
-    Ok(dir)
+    crate::privdir::create("blamegraph")
 }
 
 #[cfg(test)]

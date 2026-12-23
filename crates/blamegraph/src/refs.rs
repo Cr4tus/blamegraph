@@ -9,7 +9,7 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, Once, PoisonError};
 
-use crate::error::{CliError, io_error};
+use crate::error::CliError;
 
 /// Runs `git -C repo args...` and returns trimmed stdout, or the trimmed stderr on failure.
 fn git(repo: &Path, args: &[&str]) -> Result<String, String> {
@@ -161,12 +161,7 @@ impl Worktrees {
     /// Creates the temporary directory.
     pub fn create(repo: &Repo) -> Result<Self, CliError> {
         install_interrupt_handler();
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_nanos());
-        let root =
-            std::env::temp_dir().join(format!("blamegraph-wt-{}-{nanos}", std::process::id()));
-        std::fs::create_dir_all(&root).map_err(|e| io_error("create", &root, &e))?;
+        let root = crate::privdir::create("blamegraph-wt")?;
         let root = std::fs::canonicalize(&root).unwrap_or(root);
         ACTIVE
             .lock()
