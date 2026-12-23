@@ -115,6 +115,9 @@ pub fn is_library_frame(name: &str) -> bool {
     LIBRARY_NAMES.contains(&base) || LIBRARY_PREFIXES.iter().any(|p| base.starts_with(p))
 }
 
+/// A caller must account for at least this share of a library function's growth to be blamed.
+const MIN_CALLER_SHARE: f64 = 0.05;
+
 /// The metric kinds that name a culprit through call stacks.
 const STACK_KINDS: [MetricKind; 4] = [
     MetricKind::CpuSelf,
@@ -241,6 +244,12 @@ pub fn attribute_culprits(verdict: &mut Verdict, base: &[RunData], head: &[RunDa
                 .iter()
                 .map(|k| (k.1.as_str(), med(&h_through, k) - med(&b_through, k)))
                 .filter(|(_, d)| *d > 0.0)
+                .collect();
+            // Callers that only picked up a sliver of the growth are noise, not culprits.
+            let all: f64 = deltas.iter().map(|(_, d)| d).sum();
+            let deltas: Vec<(&str, f64)> = deltas
+                .into_iter()
+                .filter(|(_, d)| *d >= MIN_CALLER_SHARE * all)
                 .collect();
             let total: f64 = deltas.iter().map(|(_, d)| d).sum();
             if total <= 0.0 {
@@ -402,6 +411,28 @@ mod tests {
             a.share,
             b.share
         );
+    }
+
+    #[test]
+    fn callers_with_a_sliver_of_the_growth_are_not_blamed() {
+        let base = runs(&[
+            ("main;a;core::fmt::write", 0.5),
+            ("main;b;core::fmt::write", 0.5),
+        ]);
+        let head = runs(&[
+            ("main;a;core::fmt::write", 2.0),
+            ("main;b;core::fmt::write", 0.52),
+        ]);
+        let mut v = analysed(&base, &head);
+        attribute_culprits(&mut v, &base, &head);
+        assert!(v.culprits.iter().any(|c| c.name == "a"));
+        assert!(
+            !v.culprits.iter().any(|c| c.name == "b"),
+            "{:?}",
+            v.culprits
+        );
+        let total: f64 = v.culprits.iter().map(|c| c.share).sum();
+        assert!((total - 1.0).abs() < 1e-9, "{total}");
     }
 
     #[test]

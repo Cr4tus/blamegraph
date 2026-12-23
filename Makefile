@@ -14,8 +14,10 @@ test:
 	cargo test --workspace --all-features
 
 # The source is mounted read-only; build output and the cargo registry use named volumes.
+# CARGO_BUILD_JOBS is passed through when set: the default Podman machine has 2 GB of memory,
+# and a build with one compiler per CPU can be killed (exit code 137). Try CARGO_BUILD_JOBS=2.
 RUN := podman run --rm --name $(CONTAINER) --security-opt seccomp=unconfined \
-	--security-opt label=disable --userns=keep-id:uid=1000,gid=1000 \
+	--security-opt label=disable --userns=keep-id:uid=1000,gid=1000 -e CARGO_BUILD_JOBS \
 	-v "$(CURDIR)":/src:ro -v $(IMAGE)-target:/target -v $(IMAGE)-cargo:/home/bg/.cargo
 
 image:

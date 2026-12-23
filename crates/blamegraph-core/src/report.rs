@@ -164,11 +164,28 @@ pub fn markdown(v: &Verdict, max_rows: usize, image_url: Option<&str>) -> String
         );
         s.push_str("|---|---|---:|---:|---:|---:|---|\n");
         for c in v.culprits.iter().take(max_rows) {
-            let pct = v
-                .findings
-                .iter()
-                .find(|f| f.kind == c.kind && f.name == c.name)
-                .map_or_else(String::new, percent);
+            // A row with library callees counts their time, so its change comes from its own
+            // base and head values rather than from the function's self-time finding.
+            let (shift, pct) = if c.via.is_empty() {
+                let pct = v
+                    .findings
+                    .iter()
+                    .find(|f| f.kind == c.kind && f.name == c.name)
+                    .map_or_else(String::new, percent);
+                (c.shift, pct)
+            } else {
+                let d = c.head_median - c.base_median;
+                let pct = if c.base_median > 0.0 {
+                    format!(
+                        "{}{:.1}%",
+                        if d >= 0.0 { "+" } else { "-" },
+                        d.abs() / c.base_median * 100.0
+                    )
+                } else {
+                    "new".to_owned()
+                };
+                (d, pct)
+            };
             let files = if c.files.is_empty() {
                 "n/a".to_owned()
             } else {
@@ -193,7 +210,7 @@ pub fn markdown(v: &Verdict, max_rows: usize, image_url: Option<&str>) -> String
                 c.kind.label(),
                 format_value(c.kind, c.base_median),
                 format_value(c.kind, c.head_median),
-                format_shift(c.kind, c.shift),
+                format_shift(c.kind, shift),
                 pct,
                 c.share * 100.0,
                 files
@@ -409,6 +426,19 @@ mod tests {
         let d = display_name(&name);
         assert!(d.chars().count() <= MAX_NAME + 1, "{}", d.chars().count());
         assert!(d.contains('…'));
+    }
+
+    #[test]
+    fn a_row_with_library_callees_takes_its_change_from_its_own_values() {
+        let mut v = sample_verdict();
+        v.culprits[0].via = vec!["memchr".into()];
+        v.culprits[0].base_median = 0.2;
+        v.culprits[0].head_median = 0.3;
+        v.culprits[0].shift = 0.01;
+        let md = markdown(&v, 10, None);
+        assert!(md.contains("+100.0 ms (+50.0%)"), "{md}");
+        v.culprits[0].base_median = 0.0;
+        assert!(markdown(&v, 10, None).contains("(new)"));
     }
 
     #[test]
