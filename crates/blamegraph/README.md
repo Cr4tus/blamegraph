@@ -31,15 +31,15 @@ samples are user-space only, from the `cpu-clock` software event. Not verified:
 
 ## Install
 
-There is no release yet, so build from source (Rust 1.88 or newer):
+Install the CLI from crates.io (Rust 1.88 or newer):
 
 ```sh
-cargo install --git https://github.com/Cr4tus/blamegraph --locked blamegraph
+cargo install --locked blamegraph
 ```
 
 The allocation metric also needs `libblamegraph_shim.so`. On Linux, build it from a clone with
 `cargo build --release -p blamegraph-shim` and pass it with `--shim` or `BLAMEGRAPH_SHIM`.
-Release archives will ship the binary and the shim together. The GitHub Action installs the
+Or download a release archive, which holds the binary and the shim together (static musl build, `x86_64` or `aarch64`; check it with `gh attestation verify`). The GitHub Action installs the
 release binary for you.
 
 ## Quickstart
