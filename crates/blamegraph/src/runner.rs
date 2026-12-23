@@ -77,13 +77,21 @@ pub fn execute(
     Ok(meta)
 }
 
+/// A path from an environment variable. An empty value counts as not set: the GitHub Action
+/// exports empty variables for things it has not got, and clap would reject them as a usage error.
+pub fn env_path(name: &str) -> Option<PathBuf> {
+    std::env::var_os(name)
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+}
+
 /// Locates the allocation shim: explicit path, `BLAMEGRAPH_SHIM`, or next to the executable.
 pub fn find_shim(explicit: Option<&Path>) -> Option<PathBuf> {
     if let Some(p) = explicit {
         return Some(p.to_path_buf());
     }
-    if let Some(p) = std::env::var_os("BLAMEGRAPH_SHIM") {
-        return Some(PathBuf::from(p));
+    if let Some(p) = env_path("BLAMEGRAPH_SHIM") {
+        return Some(p);
     }
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;

@@ -141,7 +141,10 @@ fn plan_for<'a>(
         cfg,
         out: a.out.clone(),
         shim,
-        alloc_profile: a.alloc_profile.clone(),
+        alloc_profile: a
+            .alloc_profile
+            .clone()
+            .or_else(|| crate::runner::env_path("BLAMEGRAPH_ALLOC_PROFILE")),
     })
 }
 

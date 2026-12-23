@@ -277,3 +277,25 @@ fn unknown_metric_in_flag_exits_2() {
         .code(2)
         .stderr(predicate::str::contains("gpu"));
 }
+
+/// The GitHub Action exports `BLAMEGRAPH_SHIM` as an empty string when it is given its own
+/// binary and so has no shim. An empty value must mean "not set", not a usage error.
+#[test]
+fn empty_shim_and_alloc_profile_environment_variables_are_ignored() {
+    let e = Env::new(&SLOW);
+    e.cmd(&e.path_with_fake_perf())
+        .env("BLAMEGRAPH_SHIM", "")
+        .env("BLAMEGRAPH_ALLOC_PROFILE", "")
+        .args([
+            "gate",
+            "--base",
+            "cat base.txt",
+            "--head",
+            "cat head.txt",
+            "--out",
+            "out",
+        ])
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("hot_loop"));
+}
