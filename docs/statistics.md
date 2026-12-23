@@ -93,6 +93,24 @@ metric kind among the tested candidates. They are sorted by share. With `--git-b
 `--git-head`, each culprit lists changed files whose diff mentions the function's short name
 or whose file name matches a segment of the function's path. This mapping is a heuristic.
 
+### Library time is blamed on the caller
+
+A slowdown in your code often appears as extra self time in the standard library or libc: a
+helper that scans a line twice makes `memchr` and `str::split` slower. Those functions have the
+largest shift, but they are not what you change. After the statistics, blamegraph moves each
+regressed library culprit to its nearest caller that is not library code
+(`crates/blamegraph-core/src/attribute.rs`). It looks at the stacks of the same runs, splits the
+culprit's shift and share among the callers in proportion to how much each caller's cost through
+that function grew, and lists the library functions under the caller as `via`. The caller's
+base and head values then include the time spent in those library callees. Nothing is tested
+again; the library function's regression was already confirmed.
+
+Library code means the Rust and C++ standard libraries, glibc and the dynamic loader, judged by
+name. Code of third-party crates counts as the program's own. A library culprit with no caller
+in the program's own code, such as a regression in `main`'s startup, stays as it is. Long
+generic argument lists are shortened to `<…>` in tables and terminal output; `verdict.json`
+keeps the full names.
+
 ## Noise and the inconclusive state
 
 Two conditions give status `inconclusive` (exit code 4):

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use blamegraph_core::analyze::{Verdict, analyze};
+use blamegraph_core::attribute::attribute_culprits;
 use blamegraph_core::changes::{attach_files, parse_unified_diff};
 use blamegraph_core::config::Config;
 use blamegraph_core::folded::Folded;
@@ -50,6 +51,8 @@ pub fn compare(
     let mut notes = Vec::new();
     let to_metrics = |r: &[RunData]| r.iter().map(|d| d.metrics(&cfg.filter)).collect::<Vec<_>>();
     let mut verdict = analyze(&to_metrics(&base_runs), &to_metrics(&head_runs), cfg);
+    // Blame the caller in the program's own code, not the library function that got slower.
+    attribute_culprits(&mut verdict, &base_runs, &head_runs);
     if cfg.quality.action != "off" && cfg.wants("cpu") {
         let mut all = Folded::new();
         for run in base_runs.iter().chain(&head_runs) {

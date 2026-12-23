@@ -14,6 +14,14 @@ First release.
 
 ### Added
 
+- Culprits that are library functions (Rust and C++ standard library, glibc) are moved to the
+  nearest caller in the program's own code, with the library functions listed as `via`. The
+  caller's values include the library time below it.
+- An `[unknown]` innermost frame under a complete call chain, typical of libc internals and the
+  prebuilt Rust standard library, no longer lowers the stack-quality grade; up to 50% of such
+  samples only add a note. Rust programs no longer get a stack warning for it.
+- Long generic argument lists in function names are shortened to `<…>` in the Markdown report,
+  the terminal output and SARIF messages; `verdict.json` keeps the full names.
 - Allocation coverage: the program is inspected before the allocation run, and a verdict note
   says `allocation metric unavailable` or `partial`, with the reason and the fix, for Go,
   static glibc and musl, dynamic musl and programs with an embedded allocator. The metric is

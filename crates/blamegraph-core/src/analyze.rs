@@ -111,6 +111,11 @@ pub struct Culprit {
     pub head_median: f64,
     /// Changed files that probably contain the cause (filled by [`crate::changes`]).
     pub files: Vec<String>,
+    /// Library functions through which the cost reached this function (filled by
+    /// [`crate::attribute`]). When set, `base_median` and `head_median` include the time spent
+    /// in those callees.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub via: Vec<String>,
 }
 
 /// Assessment of whether the data can support a decision.
@@ -387,6 +392,7 @@ pub fn analyze(base: &[RunMetrics], head: &[RunMetrics], cfg: &Config) -> Verdic
             base_median: f.base_median,
             head_median: f.head_median,
             files: Vec::new(),
+            via: Vec::new(),
         })
         .collect();
     culprits.sort_by(|a, b| {

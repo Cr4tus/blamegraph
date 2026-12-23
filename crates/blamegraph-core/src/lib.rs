@@ -7,6 +7,7 @@
 #![deny(missing_docs)]
 
 pub mod analyze;
+pub mod attribute;
 pub mod callgrind;
 pub mod changes;
 pub mod config;

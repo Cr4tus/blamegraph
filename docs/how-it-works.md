@@ -101,12 +101,15 @@ ones, and every per-function number silently becomes meaningless. After collecti
 and `gate` measure the CPU samples (`crates/blamegraph-core/src/stacks.rs`):
 
 * **depth 1**: a single frame;
-* **unknown leaf**: the innermost frame is `[unknown]`;
 * **truncated**: the outermost frame is not a program or thread entry point, or the stack
   ends in `_start` but does not contain `main`, which is what a frame-pointer walk through
   libc looks like when it skips the program's own frames.
 
-A sample with any of these counts as unusable. Above `quality.warn_bad_share` (default 20%)
+A sample with either of these counts as unusable. An **unknown leaf** (the innermost frame is
+`[unknown]`) under a complete chain does not: it is a missing symbol, typical of libc internals
+and of the prebuilt Rust standard library, and the callers above it are right. Up to 50% of
+such samples only add a note to the verdict. Above 50% they count as unusable too, because
+most of the time could then not be blamed on any function. Above `quality.warn_bad_share` (default 20%)
 the verdict carries a warning with the exact fix; above `quality.max_bad_share` (50%) the
 stacks are *poor*, and with `quality.action = "inconclusive"` (default) a passing verdict
 becomes inconclusive, because a pass based on wrong stacks is not evidence. A confirmed

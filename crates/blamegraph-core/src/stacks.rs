@@ -89,11 +89,16 @@ pub struct StackQuality {
     /// Share of samples whose outermost frame is not a program or thread entry point, so the
     /// chain was cut off.
     pub truncated_share: f64,
-    /// Share of samples that are one frame deep, start unknown or are cut off.
+    /// Share of samples that are one frame deep or cut off, or all samples with an unknown
+    /// innermost frame when they are most of the profile.
     pub bad_share: f64,
     /// Overall grade.
     pub grade: Grade,
 }
+
+/// Share of samples with an unknown leaf above which the profile cannot name functions, even
+/// when the chains are complete: most of the time would be blamed on `[unknown]`.
+const UNKNOWN_LEAF_LIMIT: f64 = 0.5;
 
 /// Measures the stacks of a profile.
 pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
@@ -110,7 +115,10 @@ pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
         d1 += u64::from(shallow) * w;
         unk_leaf += u64::from(leaf_unknown) * w;
         trunc += u64::from(cut) * w;
-        bad += u64::from(shallow || leaf_unknown || cut) * w;
+        // An unknown leaf under a complete chain is a missing symbol, not a broken stack: the
+        // walk reached `main`, so the caller is right. This is typical of libc internals and
+        // of the prebuilt Rust standard library. It only counts when it is most of the profile.
+        bad += u64::from(shallow || cut) * w;
     }
     let share = |n: u64| {
         if samples == 0 {
@@ -119,7 +127,12 @@ pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
             n as f64 / samples as f64
         }
     };
-    let bad_share = share(bad);
+    let unknown_leaf = share(unk_leaf);
+    let bad_share = if unknown_leaf > UNKNOWN_LEAF_LIMIT {
+        share(bad).max(unknown_leaf)
+    } else {
+        share(bad)
+    };
     let grade = if samples < cfg.min_samples {
         Grade::Insufficient
     } else if bad_share > cfg.max_bad_share {
@@ -137,7 +150,7 @@ pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
             frames as f64 / samples as f64
         },
         depth1_share: share(d1),
-        unknown_leaf_share: share(unk_leaf),
+        unknown_leaf_share: unknown_leaf,
         unknown_frame_share: if frames == 0 {
             0.0
         } else {
@@ -150,6 +163,21 @@ pub fn assess(folded: &Folded, cfg: &QualityConfig) -> StackQuality {
 }
 
 impl StackQuality {
+    /// A mild remark for samples that sit in code without symbols while their call chains are
+    /// fine, or `None`. Their time is shown under `[unknown]`.
+    pub fn note(&self) -> Option<String> {
+        (self.unknown_leaf_share > 0.1 && self.unknown_leaf_share <= UNKNOWN_LEAF_LIMIT).then(
+            || {
+                format!(
+                    "{:.0}% of the CPU samples are in code without symbols, for example system \
+                 libraries, and are listed under [unknown]. Their call chains are complete, so \
+                 the callers are still right.",
+                    self.unknown_leaf_share * 100.0
+                )
+            },
+        )
+    }
+
     /// Human-readable warning with the exact fixes, or `None` for good stacks.
     pub fn advice(&self) -> Option<String> {
         if matches!(self.grade, Grade::Good | Grade::Insufficient) {
@@ -162,7 +190,7 @@ impl StackQuality {
                 self.depth1_share * 100.0
             ));
         }
-        if self.unknown_leaf_share > 0.1 || self.unknown_frame_share > 0.2 {
+        if self.unknown_leaf_share > UNKNOWN_LEAF_LIMIT {
             why.push(format!(
                 "{:.0}% of samples start in an unknown function",
                 self.unknown_leaf_share * 100.0
@@ -172,6 +200,12 @@ impl StackQuality {
             why.push(format!(
                 "{:.0}% of stacks stop before reaching main or a thread entry point",
                 self.truncated_share * 100.0
+            ));
+        }
+        if why.is_empty() {
+            why.push(format!(
+                "{:.0}% of samples look unusable",
+                self.bad_share * 100.0
             ));
         }
         let verdict = if self.grade == Grade::Poor {
@@ -196,6 +230,8 @@ impl StackQuality {
 pub fn apply_quality(verdict: &mut Verdict, quality: StackQuality, cfg: &QualityConfig) {
     if let Some(a) = quality.advice() {
         verdict.warnings.push(a);
+    } else if let Some(n) = quality.note() {
+        verdict.notes.push(n);
     }
     if quality.grade == Grade::Poor
         && cfg.action == "inconclusive"
@@ -248,10 +284,37 @@ mod tests {
 
     #[test]
     fn unknown_frames_are_counted() {
+        // Most of the profile has no symbol at the leaf, so functions cannot be named.
         let r = q("main;a;[unknown] 70\nmain;b 30\n");
         assert!((r.unknown_leaf_share - 0.7).abs() < 1e-9);
         assert!((r.unknown_frame_share - 70.0 * 1.0 / (70.0 * 3.0 + 60.0)).abs() < 1e-9);
         assert_eq!(r.grade, Grade::Poor);
+        assert!(r.advice().unwrap().contains("start in an unknown function"));
+    }
+
+    #[test]
+    fn a_minority_of_unknown_leaves_under_complete_chains_is_only_a_note() {
+        // Shape of a Rust program on a hosted runner: libc internals have no symbol, and the
+        // chains above them reach `main`. This used to grade the profile as degraded.
+        let r = q("_start;main;a;[unknown] 20\n_start;main;a;b 50\n_start;main;c 30\n");
+        assert!((r.unknown_leaf_share - 0.2).abs() < 1e-9);
+        assert_eq!(r.bad_share, 0.0);
+        assert_eq!(r.grade, Grade::Good);
+        assert!(r.advice().is_none());
+        assert!(r.note().unwrap().contains("20%"));
+        let mut v = passing_verdict();
+        apply_quality(&mut v, r, &QualityConfig::default());
+        assert_eq!(v.status, Status::Pass);
+        assert!(v.warnings.is_empty());
+        assert_eq!(v.notes.len(), 1);
+    }
+
+    #[test]
+    fn unknown_leaves_with_cut_chains_still_count() {
+        let r = q("a;[unknown] 40\n_start;main;x 60\n");
+        assert!((r.truncated_share - 0.4).abs() < 1e-9);
+        assert!((r.bad_share - 0.4).abs() < 1e-9);
+        assert_eq!(r.grade, Grade::Degraded);
     }
 
     #[test]

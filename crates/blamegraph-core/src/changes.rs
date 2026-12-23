@@ -114,6 +114,7 @@ mod tests {
             base_median: 1.0,
             head_median: 2.0,
             files: vec![],
+            via: vec![],
         }
     }
 

@@ -3,7 +3,7 @@
 use std::io::IsTerminal;
 
 use blamegraph_core::analyze::{Outcome, Status, Verdict};
-use blamegraph_core::report::format_value;
+use blamegraph_core::report::{display_name, format_value};
 
 /// Whether to colour output: off for `NO_COLOR`, dumb terminals and non-terminals.
 pub fn use_color() -> bool {
@@ -38,7 +38,7 @@ pub fn verdict_text(v: &Verdict, color: bool) -> String {
     for c in &v.culprits {
         s.push_str(&format!(
             "  {} {}: {} -> {} ({:.0}% of the shift){}\n",
-            paint(&c.name, "1", color),
+            paint(&display_name(&c.name), "1", color),
             c.kind.label(),
             format_value(c.kind, c.base_median),
             format_value(c.kind, c.head_median),
@@ -49,6 +49,19 @@ pub fn verdict_text(v: &Verdict, color: bool) -> String {
                 format!(" likely in {}", c.files.join(", "))
             }
         ));
+        if !c.via.is_empty() {
+            let names: Vec<String> = c.via.iter().take(3).map(|n| display_name(n)).collect();
+            let more = c.via.len().saturating_sub(3);
+            s.push_str(&format!(
+                "    via {}{}\n",
+                names.join(", "),
+                if more > 0 {
+                    format!(" and {more} more")
+                } else {
+                    String::new()
+                }
+            ));
+        }
     }
     for n in &v.notes {
         s.push_str(&format!("  note: {n}\n"));
