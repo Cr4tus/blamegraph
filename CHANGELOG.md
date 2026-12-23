@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `blamegraph completions <shell>` prints a completion script for bash, zsh, fish, elvish or
+  PowerShell.
+
 ## [0.1.0] - 2026-12-23
 
 First release.

@@ -40,6 +40,16 @@ pub enum Command {
     /// Check that perf, its events and a binary can produce usable profiles, and say how to fix
     /// what cannot.
     Doctor(DoctorArgs),
+    /// Print a completion script for a shell, for example `blamegraph completions bash`.
+    Completions(CompletionsArgs),
+}
+
+/// Options for `completions`.
+#[derive(Debug, Args)]
+pub struct CompletionsArgs {
+    /// Shell to generate the script for.
+    #[arg(value_enum)]
+    pub shell: clap_complete::Shell,
 }
 
 /// Options for `doctor`.

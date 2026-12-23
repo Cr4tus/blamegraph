@@ -42,6 +42,9 @@ The allocation metric also needs `libblamegraph_shim.so`. On Linux, build it fro
 Or download a release archive, which holds the binary and the shim together (static musl build, `x86_64` or `aarch64`; check it with `gh attestation verify`). The GitHub Action installs the
 release binary for you.
 
+Shell completions: `blamegraph completions bash > ~/.local/share/bash-completion/completions/blamegraph`.
+`zsh`, `fish`, `elvish` and `powershell` work the same way.
+
 ## Quickstart
 
 Try the analysis on a sample result recorded from the testbed (works on any OS):

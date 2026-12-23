@@ -19,6 +19,7 @@ workspace = true
 blamegraph-core = { version = "0.1.0", path = "../blamegraph-core" }
 ctrlc = { version = "3.5", features = ["termination"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
+clap_complete = "4.6.12"
 # Raw deflate decoding for gzip-compressed pprof profiles. Already in the lock file through
 # hdrhistogram; pure Rust, no unsafe code.
 miniz_oxide = "0.9.1"
