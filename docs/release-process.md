@@ -1,8 +1,8 @@
 # Release process and repository settings
 
 This page describes how a release is made and which repository settings the pipeline assumes.
-The workflows live in `.github/workflows/`. None of them has been run on GitHub yet, so expect
-to fix small things the first time.
+The workflows live in `.github/workflows/`. `ci.yml`, `security.yml` and `dogfood.yml` have run on
+GitHub; `release.yml` has not run yet, so expect to fix small things the first time.
 
 ## Workflows
 
@@ -63,7 +63,8 @@ shim is shipped only in the release archive. Before the first release run
 
 ## Settings the owner has to configure
 
-The pipeline does not change any setting. Recommended values:
+The pipeline does not change any setting. These are the values the pipeline assumes. The
+second table says which of them are applied to `Cr4tus/blamegraph` and where they differ.
 
 Branch protection (or a ruleset) for `main`:
 
@@ -92,3 +93,20 @@ Tags and environments:
   tags matching `v*`, and store the secret `CARGO_REGISTRY_TOKEN` there, not at repository
   level. Prefer a token scoped to publishing these three crates.
 * Leave the variables `PUBLISH_CRATES` and `DOGFOOD_BLOCKING` unset until you want them.
+
+### State of `Cr4tus/blamegraph` (2026-12-23)
+
+| Setting | State |
+|---|---|
+| Branch protection on `main` | Applied, with two differences: no approval is required and admins are not bound, because the repository has one maintainer who could not approve their own pull requests. Required checks: `ci-ok`, `deny`, `audit`, `dependency-review`. Linear history, no force push, no deletion. |
+| Merge queue | Not enabled. |
+| `GITHUB_TOKEN` default | Read-only; workflows cannot approve pull requests. |
+| Fork workflow approval | First-time contributors. |
+| Allowed actions | Not restricted. All actions in the workflows are pinned to SHAs. |
+| Dependabot alerts and security updates | Enabled. |
+| Secret scanning and push protection | Enabled. |
+| Private vulnerability reporting | Enabled. |
+| Tag ruleset `release tags` | Active for `v*`: no deletion, no update, no non-fast-forward. Repository admins can bypass. |
+| Environment `crates-io` | Created, owner is required reviewer, limited to `v*` tags. |
+| Secret `CARGO_REGISTRY_TOKEN` in `crates-io` | Owner sets it (`gh secret set CARGO_REGISTRY_TOKEN --env crates-io`). |
+| Variable `PUBLISH_CRATES` | Set to `true` just before the release tag is pushed. |
