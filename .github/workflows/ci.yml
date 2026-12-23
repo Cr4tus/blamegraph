@@ -82,12 +82,6 @@ jobs:
             os: ubuntu-latest
             toolchain: "1.88"
             args: --workspace
-          # The core crate has no I/O or perf dependency and promises to build on macOS.
-          # The CLI and the shim are Linux tools, so they are not built here.
-          - name: macos core
-            os: macos-latest
-            toolchain: stable
-            args: -p blamegraph-core
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,6 +93,25 @@ jobs:
         with:
           key: ${{ matrix.toolchain }}
       - run: cargo test ${{ matrix.args }} --all-features --locked
+
+  # The core crate has no I/O or perf dependency and promises to build on macOS. The CLI and the
+  # shim are Linux tools, so they are not built here. GitHub often cannot schedule macOS runners
+  # for a long time ("job was not acquired by Runner"), which says nothing about the code, so
+  # this job does not gate `ci-ok`. A real failure still shows as a red job on the run.
+  test-macos:
+    name: test (macos core)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test -p blamegraph-core --all-features --locked
 
   # Real perf inside a privileged Podman container; `make e2e` owns how that works.
   # It is advisory (continue-on-error) because it depends on the kernel of a shared runner,
