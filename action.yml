@@ -152,7 +152,11 @@ runs:
         PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       run: |
+        # GitHub runs this shell with -e; blamegraph exits non-zero on a regression, and the code
+        # has to be recorded below instead of ending the step, so the comment, the upload and
+        # the final failure step still run.
         set -uo pipefail
+        set +e
         case "$MODE" in
           gate) sub=gate ;;
           record-baseline) sub=run ;;

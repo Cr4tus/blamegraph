@@ -174,11 +174,22 @@ jobs:
           path: lcov.info
           if-no-files-found: ignore
 
+  # The composite action's shell script runs under `bash -e` on GitHub. This job runs it that way
+  # against a fake blamegraph, so a regression exit code cannot silently skip the comment step.
+  action-step:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash tools/test-action-gate-step.sh
+
   # One stable name for branch protection, so the matrix can change without touching settings.
   # e2e and coverage detail are deliberately not required here; see docs/release-process.md.
   ci-ok:
     if: always()
-    needs: [fmt, clippy, docs, test, coverage]
+    needs: [fmt, clippy, docs, test, coverage, action-step]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
