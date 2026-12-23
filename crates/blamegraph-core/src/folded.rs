@@ -26,7 +26,10 @@ impl Folded {
         let mut out = Self::new();
         for (i, line) in text.lines().enumerate() {
             let line = line.trim_end();
-            if line.trim().is_empty() || line.starts_with('#') {
+            // A comment is decided after trimming the start as well: a stack that began with
+            // `#` after leading whitespace would otherwise be written back as a comment.
+            let trimmed = line.trim_start();
+            if trimmed.is_empty() || trimmed.starts_with('#') {
                 continue;
             }
             let (stack, weight) =
@@ -113,6 +116,15 @@ impl Folded {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_indented_hash_line_is_a_comment_so_the_round_trip_holds() {
+        // Found by the `folded` fuzz target: "  #a 1" parsed as the stack `#a`, whose text form
+        // `#a 1` is a comment, so parsing the output gave a different profile.
+        let f = Folded::parse("  #a 1\nmain 2\n").unwrap();
+        assert_eq!(f.total(), 2);
+        assert_eq!(Folded::parse(&f.to_text()).unwrap(), f);
+    }
 
     #[test]
     fn parses_and_aggregates() {
