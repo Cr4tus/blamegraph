@@ -26,7 +26,7 @@ jobs:
           run_id=$(gh run list --workflow nightly-baseline.yml --branch main --status success \
             --limit 1 --json databaseId --jq '.[0].databaseId')
           gh run download "$run_id" --name perf-baseline --dir baseline
-      - uses: Cr4tus/blamegraph@v0.1.0
+      - uses: Cr4tus/blamegraph@v0.1.1
         with:
           baseline: baseline
           build-cmd: cargo build --release

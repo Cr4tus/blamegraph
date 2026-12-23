@@ -16,7 +16,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y linux-tools-common "linux-tools-$(uname -r)"
           sudo sysctl kernel.perf_event_paranoid=-1
-      - uses: Cr4tus/blamegraph@v0.1.0
+      - uses: Cr4tus/blamegraph@v0.1.1
         with:
           mode: record-baseline
           build-cmd: cargo build --release

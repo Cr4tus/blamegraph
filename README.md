@@ -10,7 +10,7 @@ Linux only at runtime. Licensed under MIT.
 
 ## Status
 
-Version 0.1.0, not yet published. Checked so far:
+Version 0.1.1. Checked so far:
 
 * the statistics, parsers, reports, `compare`, `report` and the `run` and `gate` pipeline,
   with unit, property, simulation and CLI tests (a fake `perf` script) on Linux and macOS;
@@ -140,7 +140,7 @@ Details: [statistics](docs/statistics.md), [how it works](docs/how-it-works.md),
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: Cr4tus/blamegraph@v0.1.0
+- uses: Cr4tus/blamegraph@v0.1.1
   with:
     build-cmd: cargo build --release
     bin: target/release/myapp
