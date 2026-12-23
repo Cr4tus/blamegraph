@@ -34,7 +34,12 @@ pub fn report_line(frames: &[String], count: u64, bytes: u64) -> Option<String> 
     let names: Vec<String> = frames
         .iter()
         .filter(|f| !is_shim_frame(f))
-        .map(|f| frame_name(f).replace([';', ' '], "_"))
+        .map(|f| {
+            frame_name(f).replace(
+                |c: char| c == ';' || c.is_whitespace() || c.is_control(),
+                "_",
+            )
+        })
         .collect();
     if names.is_empty() {
         return None;
@@ -75,6 +80,17 @@ mod tests {
         let frames = vec!["/x/libblamegraph_shim.so(malloc+0x10) [0x1]".to_owned()];
         assert!(report_line(&frames, 1, 1).is_none());
         assert!(report_line(&[], 1, 1).is_none());
+    }
+
+    #[test]
+    fn line_breaks_in_names_cannot_forge_report_lines() {
+        // A shared object path can contain a newline; it must not start a new report line.
+        let frames = vec!["/x/a\nb;1 99999(f\tg+0x1) [0x1]".to_owned()];
+        let line = report_line(&frames, 1, 2).unwrap();
+        assert_eq!(line.lines().count(), 1, "{line:?}");
+        assert_eq!(line, "f_g 1 2");
+        let frames = vec!["/x/lib\r\n(+0x1) [0x1]".to_owned()];
+        assert!(!report_line(&frames, 1, 2).unwrap().contains(['\r', '\n']));
     }
 
     #[test]
