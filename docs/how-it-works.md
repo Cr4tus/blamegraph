@@ -151,7 +151,7 @@ the same gate both ways on the aarch64 Podman VM used for the end-to-end tests:
 | `cpu` sampling, `fp`, 999 Hz, about 0.8 s per run | 10 | 4% regression: 0 of 5 gates detected it. 3% regression: 0 of 5. Control (no change): 0 of 5 false positives. |
 | `instructions` with callgrind | 3 | 3%, 4% and 5% regressions detected every time, with the exact shift (`hot_loop` 16,000,016 to 16,480,016, 16,640,016 and 16,800,016). Control and a 1% change: pass. |
 
-Callgrind counted `hot_loop` as exactly 16,000,016 instructions in every one of the six
+On aarch64, callgrind counted `hot_loop` as exactly 16,000,016 instructions (the count per loop iteration differs on x86_64, the relative shifts do not) in every one of the six
 runs of the control. A gate of 3 runs per side took about 2 seconds for a 16 ms program, so
 the slowdown is about 20x here (20 to 50x is typical). The statistics are described in
 [statistics.md](statistics.md#deterministic-metrics). The sampling numbers are one

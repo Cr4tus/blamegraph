@@ -89,9 +89,10 @@ fn callgrind_finds_a_four_percent_regression_with_three_runs() {
     let top = &v["culprits"][0];
     assert_eq!(top["kind"], "instr_self");
     assert!(top["name"].as_str().unwrap().contains("hot_loop"), "{top}");
-    // 4% of the 16 million instructions of hot_loop, exactly.
-    let shift = top["shift"].as_f64().unwrap();
-    assert!((shift - 640_000.0).abs() < 1_000.0, "{shift}");
+    // 4% of hot_loop's instructions, exactly. The absolute count depends on the architecture
+    // (4 per loop iteration on aarch64, more on x86_64), so compare the ratio.
+    let rel = top["shift"].as_f64().unwrap() / top["base_median"].as_f64().unwrap();
+    assert!((rel - 0.04).abs() < 0.0005, "{rel}");
 }
 
 #[test]
