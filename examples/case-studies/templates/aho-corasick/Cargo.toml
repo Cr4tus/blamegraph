@@ -1,0 +1,9 @@
+[package]
+name = "drv"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+aho-corasick = { path = "@SRC@" }
+[workspace]
+[profile.release]
+debug = 1

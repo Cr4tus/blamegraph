@@ -1,0 +1,9 @@
+[package]
+name = "drv"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+itoa = { path = "@SRC@", features = ["i128"] }
+[workspace]
+[profile.release]
+debug = 1
