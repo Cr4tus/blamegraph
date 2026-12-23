@@ -118,9 +118,20 @@ fn noisy_control_is_never_a_regression() {
     if !enabled() {
         return;
     }
-    let g = Gate::new("[\"cpu\"]");
-    let o = g.cmd("gate", "noisy", &[]);
-    assert!(matches!(o.status.code(), Some(0 | 4)), "{}", describe(&o));
+    // Identical code under 50 to 150 percent noise is still flagged by chance at about the
+    // significance level (5 percent per gate run, measured by simulation and seen once on a
+    // hosted runner). A gate that flags it every time is broken, so allow up to three tries:
+    // chance alone fails all three with probability 0.01 percent.
+    let mut last = String::new();
+    for _ in 0..3 {
+        let g = Gate::new("[\"cpu\"]");
+        let o = g.cmd("gate", "noisy", &[]);
+        if matches!(o.status.code(), Some(0 | 4)) {
+            return;
+        }
+        last = describe(&o);
+    }
+    panic!("the noisy control was flagged three times in a row:\n{last}");
 }
 
 #[test]
